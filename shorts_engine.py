@@ -622,6 +622,8 @@ USD_KRW = 1400
 
 MIN_SCENE_SECONDS = 3.0            # 60초 컷 때 씬을 이보다 짧게 줄이지 않는다
 SCENE_PAD_SECONDS = 0.35           # 씬 나레이션 뒤 숨 고르기(무음). 자막·씬 시각은 이 패드를 포함한 길이로 계산
+READ_HOLD_MAX_SECONDS = 2.5        # 화면 문구를 마저 읽게 나레이션 뒤에 더 머무는 최대 시간. 패드와 합쳐도 3초(dead_stretch) 아래
+READ_HOLD_MARGIN_SECONDS = 0.05    # 씬 길이를 0.01초로 반올림해도 읽는 시간이 모자라지 않게 두는 여유
 TRIM_SILENCE_DB = -40.0            # edge-tts 끝 무음 판정 기준
 TRIM_KEEP_SECONDS = 0.08           # 끝 무음을 자를 때 남겨 두는 꼬리(말끝이 뚝 끊기지 않게)
 # U-2 오디오 2.0 (작업계획서_영상생성_업그레이드 6장 U-2). 근거: HyperFrames sound.md·mixing.md, OpenMontage sound-design.md·audio_energy(규칙만)
@@ -1309,6 +1311,23 @@ def _trim_trailing_silence(ff: Optional[str], path: str, min_seconds: float = 0.
             os.remove(tmp)
 
 
+def _read_holds(scenes_and_seconds: List[tuple], slack: float) -> List[float]:
+    """씬마다 나레이션 뒤에 더 머물 시간(초). 화면 문구(인장 씬의 번역·출전 등)를 읽을 시간이 모자란 만큼만 준다.
+
+    scenes_and_seconds: [(scene, 패드까지 넣은 씬 길이)]. slack: 60초 상한까지 남은 시간 — 이 안에서만 앞 씬부터 나눠 준다.
+    씬 하나에 READ_HOLD_MAX_SECONDS 를 넘기지 않는다(화면이 멈춘 것처럼 보이지 않게).
+    """
+    left = max(0.0, slack)
+    out = []
+    for sc, seconds in scenes_and_seconds:
+        need = shorts_review.screen_read_seconds(sc)
+        short = need + READ_HOLD_MARGIN_SECONDS - seconds if need else 0.0
+        hold = max(0.0, min(short, READ_HOLD_MAX_SECONDS, left))
+        left -= hold
+        out.append(hold)
+    return out
+
+
 def _pad_audio(ff: Optional[str], src: str, dst: str, pad: float) -> str:
     """끝에 pad 초 무음을 붙인 복사본. ffmpeg 가 없으면 원본을 그대로 쓴다."""
     if not ff or pad <= 0:
@@ -1448,10 +1467,7 @@ def synthesize_job_audio(job: dict, voice_id: Optional[str] = None, progress_cb:
     merge = merger or tts_service.merge_audio_files
     ff = producer.ffmpeg_path()
 
-    captions: List[dict] = []
-    files: List[str] = []
-    sources = set()
-    cursor_ms = 0
+    takes: List[tuple] = []
     for i, sc in enumerate(scenes, 1):
         text = (sc.get("narration") or "").strip()
         if not text:
@@ -1463,8 +1479,21 @@ def synthesize_job_audio(job: dict, voice_id: Optional[str] = None, progress_cb:
         toks = res.get("captions") or []
         if not dur:
             dur = (toks[-1]["endMs"] / 1000.0 + 0.2) if toks else max(1.0, len(text) / 5.2)
-        dur = float(dur)
-        pad = SCENE_PAD_SECONDS if ff else 0.0
+        takes.append((sc, text, res, afile, float(dur), toks))
+
+    base_pad = SCENE_PAD_SECONDS if ff else 0.0
+    tag_seconds = float((sb.get("end_tag") or {}).get("seconds") or DEFAULT_END_TAG_SECONDS)
+    lengths = [take[4] + base_pad for take in takes]          # 패드까지 넣은 씬 길이
+    # 무음을 붙일 수 없으면(ffmpeg 없음) 소리와 화면이 어긋나므로 머무르지 않는다
+    holds = (_read_holds([(take[0], sec) for take, sec in zip(takes, lengths)], MAX_SECONDS - tag_seconds - sum(lengths))
+             if ff else [0.0] * len(takes))
+
+    captions: List[dict] = []
+    files: List[str] = []
+    sources = set()
+    cursor_ms = 0
+    for i, ((sc, text, res, afile, dur, toks), hold) in enumerate(zip(takes, holds), 1):
+        pad = base_pad + hold
         padded = _pad_audio(ff, afile, os.path.join(d, f"narration_{i:02d}_pad.mp3"), pad)
         if padded == afile:
             pad = 0.0
