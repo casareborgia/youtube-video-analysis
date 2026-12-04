@@ -85,6 +85,94 @@ class EdgeWordBoundaryFailureTests(unittest.TestCase):
         self.assertFalse(os.path.exists(out))   # 반쯤 쓴 파일이 남지 않는다
 
 
+class _FlakyCommunicate:
+    """edge_tts.Communicate 대역. 처음 fail_times 번은 소리를 돌려주지 않고(NoAudioReceived) 그다음부터 정상."""
+
+    calls = 0
+    fail_times = 0
+    error = None   # 주면 NoAudioReceived 대신 이 예외를 낸다
+
+    def __init__(self, text, voice=None, rate=None, pitch=None, boundary=None):
+        self.text = text
+
+    def _attempt(self):
+        cls = type(self)
+        cls.calls += 1
+        if cls.calls <= cls.fail_times:
+            raise cls.error or tts_service.edge_tts.exceptions.NoAudioReceived("No audio was received.")
+
+    async def save(self, path):
+        self._attempt()
+        with open(path, "wb") as f:
+            f.write(b"mp3")
+
+    async def stream(self):
+        self._attempt()
+        yield {"type": "WordBoundary", "offset": 1_000_000, "duration": 3_000_000, "text": "hello"}
+        yield {"type": "audio", "data": b"mp3"}
+
+
+class EdgeNoAudioRetryTests(unittest.TestCase):
+    """Edge 가 가끔 소리 없이 끊는다(NoAudioReceived). 한 장면 때문에 편 전체가 실패하지 않게 몇 번 다시 시도한다."""
+
+    def setUp(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        self.out = os.path.join(d, "n.mp3")
+        _FlakyCommunicate.calls = 0
+        _FlakyCommunicate.fail_times = 0
+        _FlakyCommunicate.error = None
+        p = patch.object(tts_service.edge_tts, "Communicate", _FlakyCommunicate)
+        p.start()
+        self.addCleanup(p.stop)
+        p = patch.object(tts_service, "EDGE_RETRY_DELAYS", (0, 0, 0))
+        p.start()
+        self.addCleanup(p.stop)
+
+    def _run(self, **kw):
+        return asyncio.run(tts_service.TTSService.synthesize_edge_tts_single("hello there", output_file=self.out, **kw))
+
+    def test_word_boundary_path_retries_until_audio_arrives(self):
+        _FlakyCommunicate.fail_times = 2
+        res = self._run(with_word_boundaries=True)
+        self.assertEqual(_FlakyCommunicate.calls, 3)
+        self.assertEqual(res["file"], self.out)
+        self.assertTrue(res["captions"])
+        self.assertGreater(os.path.getsize(self.out), 0)
+
+    def test_plain_path_retries_until_audio_arrives(self):
+        _FlakyCommunicate.fail_times = 1
+        self.assertEqual(self._run(), self.out)
+        self.assertEqual(_FlakyCommunicate.calls, 2)
+        self.assertGreater(os.path.getsize(self.out), 0)
+
+    def test_gives_up_after_all_attempts_and_reports_the_real_error(self):
+        _FlakyCommunicate.fail_times = 99
+        with self.assertRaises(tts_service.edge_tts.exceptions.NoAudioReceived):
+            self._run(with_word_boundaries=True)
+        self.assertEqual(_FlakyCommunicate.calls, 4)   # 첫 시도 + 재시도 3번
+        self.assertFalse(os.path.exists(self.out))
+
+    def test_waits_longer_before_each_retry(self):
+        _FlakyCommunicate.fail_times = 99
+        waits = []
+
+        async def fake_sleep(seconds):
+            waits.append(seconds)
+        with patch.object(tts_service, "EDGE_RETRY_DELAYS", (2, 4, 8)), \
+             patch.object(tts_service.asyncio, "sleep", fake_sleep):
+            with self.assertRaises(tts_service.edge_tts.exceptions.NoAudioReceived):
+                asyncio.run(tts_service.TTSService.synthesize_edge_tts_single("hello there", output_file=self.out))
+        self.assertEqual(waits, [2, 4, 8])
+
+    def test_other_errors_are_not_retried(self):
+        _FlakyCommunicate.fail_times = 99
+        _FlakyCommunicate.error = ConnectionError("연결할 수 없습니다")
+        with self.assertRaises(ConnectionError):
+            self._run(with_word_boundaries=True)
+        self.assertEqual(_FlakyCommunicate.calls, 1)
+
+
 class BatchEdgeTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())

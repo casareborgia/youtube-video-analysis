@@ -44,6 +44,10 @@ if QWEN_PYTHON_ENV:
 else:
     QWEN_PYTHON = QWEN_TTS_DIR / ".venv" / "bin" / "python"
 
+# Edge 가 가끔 소리 없이 연결을 끊는다(NoAudioReceived). 같은 문장을 다시 보내면 대개 된다 — 재시도 전에 기다릴 초.
+# 길이가 재시도 횟수다(첫 시도 + 3번). 다른 오류(연결 실패 등)는 다시 시도하지 않고 그대로 올린다.
+EDGE_RETRY_DELAYS = (2.0, 4.0, 8.0)
+
 # 기본 무료 고품질 Edge-TTS 한국어 프리셋
 EDGE_PRESETS = [
     {
@@ -368,10 +372,30 @@ class TTSService:
         with_word_boundaries=True 면 Communicate.stream() 의 WordBoundary 이벤트(offset·duration, 100ns 단위)를 모아
         shorts_engine 자막 토큰({"text", "startMs", "endMs", "pageBreakAfter"}) 으로 바꿔
         {"file", "captions", "word_count"} 를 돌려준다 (작업계획서_쇼츠_자동화 S-2 3항).
+
+        Edge 가 소리를 돌려주지 않으면(NoAudioReceived) EDGE_RETRY_DELAYS 만큼 기다리며 다시 시도한다.
+        끝까지 안 되면 마지막 오류를 그대로 올린다.
         """
         clean_text = clean_narration_text(text)
         if not clean_text or len(clean_text) < 2:
             return None
+        delays = tuple(EDGE_RETRY_DELAYS)
+        for attempt in range(len(delays) + 1):
+            try:
+                return await cls._edge_tts_once(clean_text, voice_code, rate, pitch, output_file, with_word_boundaries)
+            except edge_tts.exceptions.NoAudioReceived:
+                if os.path.exists(output_file):
+                    os.remove(output_file)
+                if attempt == len(delays):
+                    raise
+                print(f"[edge-tts] 소리가 오지 않음 — {delays[attempt]}초 뒤 다시 시도 ({attempt + 1}/{len(delays)}): {voice_code}",
+                      file=sys.stderr, flush=True)
+                await asyncio.sleep(delays[attempt])
+
+    @classmethod
+    async def _edge_tts_once(cls, clean_text: str, voice_code: str, rate: str, pitch: str,
+                             output_file: str, with_word_boundaries: bool):
+        """합성을 한 번 시도한다. 실패하면 반쪽 파일을 남기지 않고 오류를 올린다."""
         if not with_word_boundaries:
             comm = edge_tts.Communicate(clean_text, voice=voice_code, rate=rate, pitch=pitch)
             await comm.save(output_file)
