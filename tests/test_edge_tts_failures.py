@@ -85,6 +85,9 @@ class EdgeWordBoundaryFailureTests(unittest.TestCase):
         self.assertFalse(os.path.exists(out))   # 반쯤 쓴 파일이 남지 않는다
 
 
+_DEFAULT_DELAYS = tuple(tts_service.EDGE_RETRY_DELAYS)   # 시험이 0초로 바꾸기 전의 실제 값
+
+
 class _FlakyCommunicate:
     """edge_tts.Communicate 대역. 처음 fail_times 번은 소리를 돌려주지 않고(NoAudioReceived) 그다음부터 정상."""
 
@@ -164,6 +167,10 @@ class EdgeNoAudioRetryTests(unittest.TestCase):
             with self.assertRaises(tts_service.edge_tts.exceptions.NoAudioReceived):
                 asyncio.run(tts_service.TTSService.synthesize_edge_tts_single("hello there", output_file=self.out))
         self.assertEqual(waits, [2, 4, 8])
+
+    def test_default_tries_eight_times(self):
+        # 다국어 목소리는 새 문장의 절반쯤이 끊긴다 — 4번으로는 한 편이 자주 실패했다
+        self.assertEqual(len(_DEFAULT_DELAYS), 7)   # 첫 시도 + 재시도 7번
 
     def test_other_errors_are_not_retried(self):
         _FlakyCommunicate.fail_times = 99
