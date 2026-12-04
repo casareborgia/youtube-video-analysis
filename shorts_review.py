@@ -186,6 +186,17 @@ def _screen_texts(scene: dict) -> List[str]:
     return [str(x).strip() for x in out if x and str(x).strip()]
 
 
+def screen_read_seconds(scene: dict) -> float:
+    """화면 문구가 다 읽히려면 씬이 이만큼은 보여야 한다(등장 애니메이션 + 읽는 시간, 초). 읽을 문구가 없으면 0.
+
+    line_unread 판정과 같은 식이다 — shorts_engine 이 씬 길이를 정할 때 이 값을 쓴다.
+    """
+    texts = _screen_texts(scene)
+    if not texts:
+        return 0.0
+    return _anim_end_seconds(scene) + READ_BASE_SECONDS + READ_PER_WORD_SECONDS * sum(_words(x) for x in texts)
+
+
 def _scene_starts(scenes: List[dict]) -> List[float]:
     starts, t = [], 0.0
     for s in scenes:
