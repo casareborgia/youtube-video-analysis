@@ -1,0 +1,9 @@
+# Large rendered master videos, raw clips, and intermediate builds
+*_16x9.mp4
+*.wav
+flow_clips/
+flow_urls.json
+_build/
+_build_full/
+audio/
+audio_full/

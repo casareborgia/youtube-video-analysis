@@ -1,0 +1,20 @@
+{
+  "id": "docs/timeline",
+  "lane": "docs",
+  "order": 10,
+  "title": "Timeline",
+  "titleKo": "연혁 타임라인",
+  "what": "Your company history or roadmap on one line: a gold line draws left to right, five to seven milestones pop in with their date, title and one line, the now point pulses once, and the plan after it is dashed. A png for an about page, a deck, Notion or a pitch, and a short mp4. White by default, dark too.",
+  "whatKo": "회사 연혁이나 로드맵을 한 줄에 담아요. 금색 선이 왼쪽에서 오른쪽으로 그려지고, 이정표 다섯에서 일곱 개가 날짜, 제목, 한 줄과 함께 나타나고, 지금 지점이 한 번 맥박처럼 뛰고, 그 뒤의 계획은 점선이 돼요. 회사 소개, 발표 자료, 노션, 투자 자료용 png와 짧은 mp4예요. 기본은 흰색, 어두운 버전도 돼요.",
+  "size": [1920, 1080],
+  "outputs": ["png", "mp4"],
+  "say": "Draw our company history from 2021 to now, and next year's plan, as a timeline.",
+  "sayKo": "우리 회사 2021년부터 지금까지 연혁이랑 내년 계획을 타임라인으로 그려 줘.",
+  "data": ["look", "kicker", "title", "sub", "milestones", "now", "nowLabel", "foot", "sample"],
+  "tags": ["timeline", "history", "roadmap", "milestones", "company history", "about us", "story", "plan", "infographic", "docs", "notion", "deck", "pitch", "years"],
+  "credits": [
+    {"who": "cathrynlavery/diagram-design", "what": "52 diagram types as HTML that copy your colours and fonts", "url": "https://github.com/cathrynlavery/diagram-design", "licence": "MIT idea"},
+    {"who": "@heymireia (X)", "what": "diagram-design: diagram types as HTML that copy your colours", "url": "https://x.com/heymireia/status/2126254721791078483", "licence": "MIT idea"},
+    {"who": "nicobailon/visual-explainer", "what": "HTML pages for diagrams and explainers", "url": "https://github.com/nicobailon/visual-explainer", "licence": "MIT idea"}
+  ]
+}

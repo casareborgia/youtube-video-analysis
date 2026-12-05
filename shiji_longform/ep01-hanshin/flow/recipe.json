@@ -1,0 +1,19 @@
+{
+  "id": "docs/flow-diagram",
+  "lane": "docs",
+  "order": 9,
+  "title": "Flow diagram",
+  "titleKo": "흐름 도식",
+  "what": "Your process as a clean infographic: four or five numbered steps on a gentle path, the lines draw themselves, a gold pulse travels through every step and the last one lights up. A png for docs, Notion, a deck or a blog, and a short mp4. White by default, dark too.",
+  "whatKo": "일하는 순서를 깔끔한 인포그래픽으로 만들어요. 번호 붙은 단계 네다섯 개가 부드러운 길 위에 놓이고, 선이 스스로 그려지고, 금색 빛이 단계를 지나 마지막 단계가 빛나요. 문서, 노션, 발표 자료, 블로그용 png와 짧은 mp4예요. 기본은 흰색, 어두운 버전도 돼요.",
+  "size": [1600, 900],
+  "outputs": ["png", "mp4"],
+  "say": "Draw our five-step process as a diagram for the Notion page.",
+  "sayKo": "우리 일하는 순서 다섯 단계를 노션에 넣을 도식으로 그려 줘.",
+  "data": ["look", "path", "kicker", "title", "sub", "steps", "foot", "sample"],
+  "tags": ["diagram", "flow", "flowchart", "process", "steps", "infographic", "docs", "notion", "blog", "deck", "how it works", "timeline", "workflow"],
+  "credits": [
+    {"who": "@heymireia (X)", "what": "diagram-design: diagram types as HTML that copy your colours", "url": "https://x.com/heymireia/status/2126254721791078483", "licence": "MIT idea"},
+    {"who": "cathrynlavery/diagram-design", "what": "52 diagram types", "url": "https://github.com/cathrynlavery/diagram-design", "licence": "MIT"}
+  ]
+}

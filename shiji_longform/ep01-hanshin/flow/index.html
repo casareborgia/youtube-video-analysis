@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow diagram</title>
+<link rel="stylesheet" href="mp/recipe.css">
+<style>
+  .mp-stage { width: 1600px; height: 900px; }
+  .glow { position: absolute; left: 50%; top: 58%; width: 1500px; height: 700px; transform: translate(-50%, -50%); background: radial-gradient(50% 50% at 50% 50%, rgba(214,137,42,0.09), transparent 70%); }
+  .look-white .glow { background: radial-gradient(50% 50% at 50% 50%, rgba(214,137,42,0.06), transparent 70%); }
+  .head { position: absolute; left: 110px; right: 110px; top: 92px; }
+  .kicker { font: 500 20px/1 var(--sans); letter-spacing: 0.36em; color: var(--gold); }
+  .title { margin-top: 22px; font: 600 60px/1.12 var(--sans); letter-spacing: -0.02em; color: var(--ink); }
+  .title .m { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 8px; }
+  .title .m span { display: inline-block; }
+  .sub { margin-top: 14px; font: 400 28px/1.3 var(--sans); color: var(--dim); }
+  .rule { position: absolute; left: 110px; top: 0; width: 56px; height: 2px; background: var(--gold); transform-origin: 0 50%; }
+
+  svg.flow { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; overflow: visible; }
+  .flow .seg { fill: none; stroke: var(--ink); stroke-opacity: 0.22; stroke-width: 2; stroke-linecap: round; }
+  .flow .trail { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; }
+  .flow .node { fill: var(--bg); stroke: var(--ink); stroke-opacity: 0.28; stroke-width: 1.5; }
+  .flow .node.lit { stroke: var(--gold); stroke-opacity: 1; stroke-width: 2.5; }
+  .flow .halo { fill: var(--gold); opacity: 0; }
+  .flow .ring { fill: none; stroke: var(--gold); stroke-width: 2; opacity: 0; }
+  .flow .pulse { fill: var(--gold2); }
+  .look-white .flow .pulse { fill: var(--gold); }
+  .flow .pglow { fill: var(--gold); opacity: 0.22; }
+  .flow .last { fill: var(--gold); opacity: 0; }
+  .flow text.n { font: 400 38px var(--serif); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+  .flow text.n.on { fill: #FFFFFF; }
+
+  .step { position: absolute; text-align: center; }
+  .step .lb { font: 600 34px/1.1 var(--sans); color: var(--ink); letter-spacing: -0.01em; }
+  .step .nt { margin-top: 12px; font: 400 26px/1.38 var(--sans); color: var(--dim); }
+  .step.hi .lb { color: var(--gold); }
+  .look-white .step.hi .lb { color: var(--gold2); }
+  .foot { position: absolute; left: 110px; bottom: 56px; font: 500 20px/1 var(--sans); letter-spacing: 0.3em; color: var(--dim); }
+</style>
+</head>
+<body class="mp-fixed">
+<div class="mp-stage mp-grain" id="stage">
+  <div class="glow"></div>
+  <div class="head">
+    <div class="kicker" id="kicker"></div>
+    <div class="title" id="title"></div>
+    <div class="sub" id="sub"></div>
+  </div>
+  <svg class="flow" id="flow" viewBox="0 0 1600 900"></svg>
+  <div id="steps"></div>
+  <div class="foot" id="foot"></div>
+</div>
+<script src="data.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="mp/motion-page.js"></script>
+<script>
+  var D = window.DATA, MP = window.MotionPage, esc = MP.esc, $ = function (id) { return document.getElementById(id); };
+  if (D.look === 'white') document.body.classList.add('look-white');
+  if (D.sample) { var sm = document.createElement('div'); sm.className = 'mp-sample'; sm.textContent = 'SAMPLE'; $('stage').appendChild(sm); }
+  $('kicker').textContent = D.kicker || '';
+  $('title').innerHTML = String(D.title || '').split(' ').map(function (w) { return '<span class="m"><span>' + esc(w) + '</span></span>'; }).join(' ');
+  $('sub').textContent = D.sub || ''; if (!D.sub) $('sub').style.display = 'none';
+  $('foot').textContent = D.foot || '';
+
+  // where the steps sit: evenly across, on a gentle wave (or one row)
+  var S = (D.steps || []).slice(0, 6), n = S.length, R = 50;
+  var x0 = n > 4 ? 230 : 280, x1 = 1600 - x0, gap = n > 1 ? (x1 - x0) / (n - 1) : 0;
+  var wave = D.path !== 'row', amp = wave ? 24 : 0, base = D.sub ? 520 : 500;
+  var C = S.map(function (s, i) { return { x: n > 1 ? x0 + i * gap : 800, y: base + (i % 2 ? amp : -amp) }; });
+  var textW = Math.min(300, gap - 20 || 300);
+
+  // one curve between two steps (from circle edge to circle edge), and the whole path through every centre
+  function curve(a, b, edge) {
+    var sx = a.x + (edge ? R : 0), ex = b.x - (edge ? R : 0), k = (ex - sx) * 0.45;
+    return 'C' + (sx + k) + ' ' + a.y + ' ' + (ex - k) + ' ' + b.y + ' ' + ex + ' ' + b.y;
+  }
+  var svg = '', full = n ? 'M' + C[0].x + ' ' + C[0].y : '';
+  for (var i = 0; i < n - 1; i++) {
+    svg += '<path class="seg" d="M' + (C[i].x + R) + ' ' + C[i].y + ' ' + curve(C[i], C[i + 1], true) + '"/>';
+    full += ' L' + (C[i].x + R) + ' ' + C[i].y + ' ' + curve(C[i], C[i + 1], true) + ' L' + C[i + 1].x + ' ' + C[i + 1].y;
+  }
+  svg += '<path class="trail" id="trail" d="' + full + '"/>';
+  C.forEach(function (c, i) {
+    var last = i === n - 1;
+    if (last) svg += '<circle class="halo" id="halo" cx="' + c.x + '" cy="' + c.y + '" r="' + (R + 26) + '"/><circle class="ring" id="ring" cx="' + c.x + '" cy="' + c.y + '" r="' + R + '"/>';
+    svg += '<g class="ng" id="ng' + i + '"><circle class="node" id="nd' + i + '" cx="' + c.x + '" cy="' + c.y + '" r="' + R + '"/>' +
+      (last ? '<circle class="last" id="lastfill" cx="' + c.x + '" cy="' + c.y + '" r="' + R + '"/>' : '') +
+      '<text class="n num" id="nn' + i + '" x="' + c.x + '" y="' + (c.y + 2) + '">' + String(i + 1).padStart(2, '0') + '</text></g>';
+  });
+  svg += '<circle class="pglow" id="pglow" cx="-50" cy="-50" r="18"/><circle class="pulse" id="pulse" cx="-50" cy="-50" r="8"/>';
+  $('flow').innerHTML = svg;
+  $('steps').innerHTML = S.map(function (s, i) {
+    return '<div class="step" id="st' + i + '" style="left:' + (C[i].x - textW / 2) + 'px;width:' + textW + 'px;top:' + (C[i].y + R + 26) + 'px"><div class="lb">' + esc(s.label) + '</div><div class="nt">' + esc(s.note) + '</div></div>';
+  }).join('');
+
+  // segment draw (stroke-dashoffset), and the gold trail + pulse that ride the whole path
+  var segs = [].slice.call(document.querySelectorAll('.seg'));
+  segs.forEach(function (p) { var L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; });
+  var trail = $('trail'), TL = trail.getTotalLength(); trail.style.strokeDasharray = TL; trail.style.strokeDashoffset = TL;
+  // how far along the path each centre is
+  var at = [0], probe = 0;
+  for (var j = 1; j < n; j++) { var best = 1e9, bl = 0; for (var l = probe; l <= TL; l += 2) { var q = trail.getPointAtLength(l), d = Math.abs(q.x - C[j].x) + Math.abs(q.y - C[j].y); if (d < best) { best = d; bl = l; } } at.push(bl); probe = bl; }
+
+  var tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+  tl.from('#kicker', { opacity: 0, letterSpacing: '0.6em', duration: 1.0 }, 0.1)
+    .from('#title .m span', { yPercent: 110, duration: 0.9, stagger: 0.07, ease: 'expo.out' }, 0.25)
+    .from('#sub', { opacity: 0, y: 14, duration: 0.8 }, 0.75);
+  var t0 = 1.15, dt = n > 5 ? 0.36 : 0.44;
+  S.forEach(function (s, i) {
+    var t = t0 + i * dt;
+    tl.from('#ng' + i, { opacity: 0, scale: 0.6, svgOrigin: C[i].x + ' ' + C[i].y, duration: 0.7, ease: 'expo.out' }, t)
+      .from('#st' + i + ' .lb', { opacity: 0, y: 18, duration: 0.6 }, t + 0.12)
+      .from('#st' + i + ' .nt', { opacity: 0, y: 14, duration: 0.6 }, t + 0.22);
+    if (segs[i]) tl.to(segs[i], { strokeDashoffset: 0, duration: 0.55, ease: 'power2.inOut' }, t + 0.3);
+  });
+  var tp = t0 + (n - 1) * dt + 0.9, travel = 0.55 * Math.max(1, n - 1);
+  var prog = { p: 0 };
+  tl.to(prog, { p: 1, duration: travel, ease: 'power1.inOut' }, tp)
+    .from('#pulse, #pglow', { opacity: 0, duration: 0.3 }, tp)
+    .to('#pulse, #pglow', { opacity: 0, duration: 0.25 }, tp + travel - 0.05)
+    .to('#lastfill', { opacity: 1, duration: 0.5, ease: 'power2.out' }, tp + travel - 0.1)
+    .fromTo('#ring', { attr: { r: R }, opacity: 0.9 }, { attr: { r: R + 44 }, opacity: 0, duration: 1.2, ease: 'power2.out', immediateRender: false }, tp + travel)
+    .to('#halo', { opacity: D.look === 'white' ? 0.08 : 0.14, duration: 0.8 }, tp + travel)
+    .to({}, { duration: 0.6 });
+  // pure function of time: trail length, pulse position, which steps are lit
+  var pulse = $('pulse'), pglow = $('pglow');
+  MP.onSeek(function () {
+    var len = TL * prog.p, pt = trail.getPointAtLength(len);
+    trail.style.strokeDashoffset = TL - len;
+    pulse.setAttribute('cx', pt.x); pulse.setAttribute('cy', pt.y); pglow.setAttribute('cx', pt.x); pglow.setAttribute('cy', pt.y);
+    for (var i = 0; i < n; i++) {
+      var lit = prog.p > 0 && len >= at[i] - 1;
+      $('nd' + i).classList.toggle('lit', lit); $('nn' + i).classList.toggle('lit', lit);
+    }
+    var on = +getComputedStyle($('lastfill')).opacity > 0.5;
+    $('nn' + (n - 1)).classList.toggle('on', on); $('st' + (n - 1)).classList.toggle('hi', on);
+  });
+  MP.ready({ timeline: tl, hold: 1.0, stills: [{ t: 99, name: 'diagram' }] });
+</script>
+</body>
+</html>
