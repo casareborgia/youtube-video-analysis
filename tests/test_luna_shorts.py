@@ -229,6 +229,71 @@ class UploadWithShortsTests(unittest.TestCase):
         self.assertEqual(saved["shorts"]["youtube"]["video_id"], "VID1")
 
 
+def _compilation(base, name, video_id, publish_at, tracks):
+    d = os.path.join(base, name); os.makedirs(d)
+    json.dump({"video_id": video_id, "publish_at": publish_at}, open(os.path.join(d, "upload_result.json"), "w"))
+    json.dump({"tracks": [{"track_id": t, "start_seconds": s} for t, s in tracks]}, open(os.path.join(d, "youtube_metadata.json"), "w"))
+
+
+class CompilationLinkTests(unittest.TestCase):
+    """컴필레이션 중심으로 바꾼 뒤 롱폼이 없는 곡의 쇼츠 링크 (예전에는 youtu.be/None)."""
+
+    def setUp(self):
+        from datetime import datetime, timezone
+        self.base = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, self.base, ignore_errors=True)
+        self.now = datetime(2026, 12, 14, 0, 0, tzinfo=timezone.utc)
+        _compilation(self.base, "old", "OLD", "2026-11-01T22:00:00+09:00", [("a", 0.0), ("b", 179.97)])
+        _compilation(self.base, "new", "NEW", "2026-12-12T22:00:00+09:00", [("b", 511.64)])
+        _compilation(self.base, "future", "FUT", "2026-12-19T22:00:00+09:00", [("c", 60.0)])
+        os.makedirs(os.path.join(self.base, "not_uploaded"))
+        json.dump({"tracks": [{"track_id": "d", "start_seconds": 1}]}, open(os.path.join(self.base, "not_uploaded", "youtube_metadata.json"), "w"))
+
+    def link(self, tid):
+        return luna_engine.compilation_link(tid, self.base, self.now)
+
+    def test_latest_public_compilation_with_start_time(self):
+        self.assertEqual(self.link("b"), "https://youtu.be/NEW?t=511")
+        self.assertEqual(self.link("a"), "https://youtu.be/OLD")  # 0초는 t 없이
+
+    def test_not_yet_public_or_not_uploaded_or_absent_gives_none(self):
+        self.assertIsNone(self.link("c"))
+        self.assertIsNone(self.link("d"))
+        self.assertIsNone(self.link("zzz"))
+
+    def test_fill_uses_fallback_or_drops_the_line(self):
+        s = "🎧 3분 풀버전 👉 {longform_url}\n\n본문"
+        self.assertEqual(luna_engine._fill_shorts_placeholders(s, None, None, "https://youtu.be/NEW?t=5"),
+                         "🎧 3분 풀버전 👉 https://youtu.be/NEW?t=5\n\n본문")
+        out = luna_engine._fill_shorts_placeholders(s, None)
+        self.assertNotIn("None", out); self.assertNotIn("youtu.be", out); self.assertIn("본문", out)
+        self.assertEqual(luna_engine._fill_shorts_placeholders("👉 {longform_url}", "V", None, "https://x"), "👉 https://youtu.be/V")
+
+
+class StandaloneScheduleAndLinkTests(UploadWithShortsTests):
+    def test_standalone_keeps_exact_time_and_links_compilation(self):
+        with patch.object(luna_engine, "compilation_link", return_value="https://youtu.be/CMP?t=90"), \
+             patch.object(uploader, "upload_video", side_effect=self._fake_upload()):
+            luna_engine.upload_luna_shorts_standalone("luna_u", privacy_status="private", publish_at="2026-12-15T21:00:00+09:00")
+        call = self.calls[0]
+        self.assertEqual(call["publish_at"], "2026-12-15T21:00:00+09:00")  # +10분 하지 않는다
+        self.assertIn("https://youtu.be/CMP?t=90", call["description"])
+        self.assertNotIn("youtu.be/None", call["description"] + call["pinned_comment"])
+        self.assertEqual(luna_engine.load_track("luna_u")["shorts"]["youtube"]["link_url"], "https://youtu.be/CMP?t=90")
+
+    def test_comment_retry_uses_saved_link(self):
+        t = luna_engine.load_track("luna_u")
+        t["metadata"]["shorts"] = {"pinned_comment": "풀버전 👉 {longform_url}"}
+        t["shorts"]["youtube"] = {"video_id": "S1", "comment_posted": False, "longform_video_id": None, "link_url": "https://youtu.be/CMP?t=90"}
+        [(kind, vid, text)] = luna_engine._pending_comment_jobs(t)
+        self.assertEqual((kind, vid), ("shorts", "S1"))
+        self.assertTrue(text.startswith("풀버전 👉 https://youtu.be/CMP?t=90 "))  # 링크 안의 ?t= 가 잘리지 않는다
+
+    def test_pinned_comment_ending_with_link_keeps_link_whole(self):
+        out = luna_engine.sanitize_pinned_comment("🎧 3분 풀버전은 여기서 👉 https://youtu.be/CMP?t=511")
+        self.assertIn("https://youtu.be/CMP?t=511 ", out)
+        self.assertTrue(out.endswith("🌙"))
+
+
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "ffmpeg 필요")
 class RealFfmpegRenderTests(unittest.TestCase):
     def test_render_produces_vertical_short_video(self):
