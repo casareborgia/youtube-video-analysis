@@ -1030,6 +1030,10 @@ async def get_producer_status(job_id: str):
 # 모든 경로의 ID 는 shorts_engine._safe_id 로 검증한다. 이미지 생성(Gemini 과금)은 confirm=true 일 때만.
 # ==========================================
 _shorts_building: set = set()   # 빌드 중인 shorts_id (중복 빌드 방지)
+_shorts_build_started: Dict[str, float] = {}   # shorts_id → 이번 빌드를 시작한 시각(빌드마다 다른 표)
+# 이 시간이 지나도 '빌드 중'이면 작업이 멈춘 것으로 보고 새 빌드를 허락한다.
+# (2026-12-06 Sun Bin 편: 음성 합성에서 멈춘 빌드가 서버를 다시 켤 때까지 그 편을 막았다)
+SHORTS_BUILD_STALE_S = float(os.getenv("SHORTS_BUILD_STALE_S", str(2 * 60 * 60)))
 
 
 class ShortsJobCreateRequest(BaseModel):
@@ -1063,7 +1067,12 @@ def _shorts_job_or_404(shorts_id: str) -> dict:
     return job
 
 
-def _run_shorts_build_worker(shorts_id: str, options: dict):
+def _shorts_build_is_stale(shorts_id: str, now: Optional[float] = None) -> bool:
+    started = _shorts_build_started.get(shorts_id)
+    return started is not None and ((now or time.time()) - started) > SHORTS_BUILD_STALE_S
+
+
+def _run_shorts_build_worker(shorts_id: str, options: dict, token: Optional[float] = None):
     _shorts_building.add(shorts_id)
     try:
         job = shorts_engine.load_job(shorts_id)
@@ -1076,7 +1085,10 @@ def _run_shorts_build_worker(shorts_id: str, options: dict):
             job["error"] = f"빌드 실패: {str(e)[:300]}"
             shorts_engine.save_job(job)
     finally:
-        _shorts_building.discard(shorts_id)
+        # 멈췄다고 보고 새 빌드를 허락한 뒤에 옛 빌드가 늦게 끝나면, 새 빌드의 표시를 지우지 않는다
+        if token is None or _shorts_build_started.get(shorts_id) == token:
+            _shorts_building.discard(shorts_id)
+            _shorts_build_started.pop(shorts_id, None)
 
 
 @app.get("/api/shorts/usage")
@@ -1232,7 +1244,11 @@ async def build_shorts_job(shorts_id: str, req: ShortsBuildRequest, background_t
     job = _shorts_job_or_404(shorts_id)
     sid = job["shorts_id"]
     if sid in _shorts_building:
-        raise HTTPException(status_code=409, detail="이미 빌드 중입니다.")
+        if not _shorts_build_is_stale(sid):
+            raise HTTPException(status_code=409, detail="이미 빌드 중입니다.")
+        print(f"[shorts] {sid}: 빌드가 {SHORTS_BUILD_STALE_S / 3600:.1f}시간 넘게 끝나지 않아 멈춘 것으로 보고 다시 빌드합니다",
+              file=sys.stderr, flush=True)
+        _shorts_building.discard(sid)
     lint = shorts_engine.refresh_lint(job)
     shorts_engine.save_job(job)
     if lint.get("needs_confirm") and not req.confirm_lint:
@@ -1250,8 +1266,10 @@ async def build_shorts_job(shorts_id: str, req: ShortsBuildRequest, background_t
     job["progress"] = {"stage": "queued", "message": "빌드 대기 중...", "percent": 0, "at": time.time()}
     job.pop("error", None)
     shorts_engine.save_job(job)
+    token = time.time()
     _shorts_building.add(sid)
-    background_tasks.add_task(_run_shorts_build_worker, sid, options)
+    _shorts_build_started[sid] = token
+    background_tasks.add_task(_run_shorts_build_worker, sid, options, token)
     return {"status": "started", "shorts_id": sid, "estimate": est}
 
 

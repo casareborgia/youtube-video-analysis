@@ -169,7 +169,7 @@ class BackendTests(ShortsS2Base):
         client = TestClient(app_module.app)
         app_module._shorts_building.clear()
         with patch.object(comfy_images, "comfy_available", return_value=True), \
-             patch.object(app_module, "_run_shorts_build_worker", lambda sid, opts: None):
+             patch.object(app_module, "_run_shorts_build_worker", lambda sid, opts, token=None: None):
             r = client.post(f"/api/shorts/jobs/{job['shorts_id']}/build", json={"confirm": False, "confirm_lint": True})
         app_module._shorts_building.clear()
         self.assertEqual(r.json()["status"], "started", r.text)

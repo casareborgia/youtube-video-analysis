@@ -13,9 +13,13 @@ _spec.loader.exec_module(routine)
 CH = routine.SHIJI_CHANNEL_ID
 
 
-def job(sid, video_id=None, channel=CH, posted=False, pending="Original text", render=None, status="draft"):
+NOW = 1_800_000_000.0
+
+
+def job(sid, video_id=None, channel=CH, posted=False, pending="Original text", render=None, status="draft",
+        updated_at=NOW - 60):
     yt = {"video_id": video_id, "channel_id": channel, "comment_posted": posted, "comment_pending": pending}
-    return {"shorts_id": sid, "concept_key": "shorts_shiji", "status": status,
+    return {"shorts_id": sid, "concept_key": "shorts_shiji", "status": status, "updated_at": updated_at,
             "publish": {"youtube": yt}, "render": render or {}}
 
 
@@ -30,7 +34,14 @@ class UnrenderedTest(unittest.TestCase):
     def test_skips_uploaded_rendered_and_building(self):
         jobs = [job("new"), job("up", "v1"), job("done", render={"file": "/x.mp4"}),
                 job("busy", status="assets"), job("busy2", status="rendering")]
-        self.assertEqual([j["shorts_id"] for j in routine.unrendered_jobs(jobs)], ["new"])
+        self.assertEqual([j["shorts_id"] for j in routine.unrendered_jobs(jobs, now=NOW)], ["new"])
+
+    def test_picks_up_build_stuck_for_hours(self):
+        # 2026-12-06 Sun Bin 편: 'assets' 에 멈춘 뒤 일요일마다 빠졌다
+        old = NOW - routine.STUCK_BUILD_S - 1
+        jobs = [job("stuck", status="assets", updated_at=old), job("stuck2", status="rendering", updated_at=old),
+                job("busy", status="assets"), job("stuck_up", "v1", status="assets", updated_at=old)]
+        self.assertEqual([j["shorts_id"] for j in routine.unrendered_jobs(jobs, now=NOW)], ["stuck", "stuck2"])
 
 
 if __name__ == "__main__":

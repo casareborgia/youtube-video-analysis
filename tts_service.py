@@ -50,6 +50,10 @@ else:
 # 시도마다 절반이 실패하면 4번으로는 6씬 한 편이 열에 넷쯤 실패하므로 8번까지 시도한다.
 # 다른 오류(연결 실패 등)는 다시 시도하지 않고 그대로 올린다.
 EDGE_RETRY_DELAYS = (2.0, 2.0, 3.0, 3.0, 5.0, 5.0, 8.0)
+# 한 번 시도의 최대 초. Edge 가 연결은 열어 둔 채 아무것도 보내지 않으면 기다림이 끝나지 않는다.
+# 2026-12-06 Sun Bin 편: 3번째 장면 음성에서 멈춰 빌드가 끝나지 않았고, 서버가 그 편을 계속 '빌드 중'으로 잡았다.
+# 시간이 넘으면 소리가 오지 않은 것(NoAudioReceived)과 똑같이 다시 시도한다.
+EDGE_ATTEMPT_TIMEOUT_S = 90.0
 
 # 기본 무료 고품질 Edge-TTS 한국어 프리셋
 EDGE_PRESETS = [
@@ -376,8 +380,8 @@ class TTSService:
         shorts_engine 자막 토큰({"text", "startMs", "endMs", "pageBreakAfter"}) 으로 바꿔
         {"file", "captions", "word_count"} 를 돌려준다 (작업계획서_쇼츠_자동화 S-2 3항).
 
-        Edge 가 소리를 돌려주지 않으면(NoAudioReceived) EDGE_RETRY_DELAYS 만큼 기다리며 다시 시도한다.
-        끝까지 안 되면 마지막 오류를 그대로 올린다.
+        Edge 가 소리를 돌려주지 않거나(NoAudioReceived) 한 번 시도가 EDGE_ATTEMPT_TIMEOUT_S 를 넘기면
+        EDGE_RETRY_DELAYS 만큼 기다리며 다시 시도한다. 끝까지 안 되면 마지막 오류를 그대로 올린다.
         """
         clean_text = clean_narration_text(text)
         if not clean_text or len(clean_text) < 2:
@@ -385,8 +389,10 @@ class TTSService:
         delays = tuple(EDGE_RETRY_DELAYS)
         for attempt in range(len(delays) + 1):
             try:
-                return await cls._edge_tts_once(clean_text, voice_code, rate, pitch, output_file, with_word_boundaries)
-            except edge_tts.exceptions.NoAudioReceived:
+                return await asyncio.wait_for(
+                    cls._edge_tts_once(clean_text, voice_code, rate, pitch, output_file, with_word_boundaries),
+                    timeout=EDGE_ATTEMPT_TIMEOUT_S)
+            except (edge_tts.exceptions.NoAudioReceived, asyncio.TimeoutError):
                 if os.path.exists(output_file):
                     os.remove(output_file)
                 if attempt == len(delays):
