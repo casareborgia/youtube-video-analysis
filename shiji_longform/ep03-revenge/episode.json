@@ -1,0 +1,445 @@
+{
+ "key": "ep03-revenge",
+ "format": "theme",
+ "language": "korean",
+ "output": "EP03_복수자들_FULL_16x9.mp4",
+ "voice": {
+  "name": "ko-KR-InJoonNeural",
+  "rate": "+6%",
+  "pitch": "+1Hz"
+ },
+ "pad": 0.7,
+ "bgm": {
+  "bpm": 90.0,
+  "root_hz": 138.59,
+  "mode": "war"
+ },
+ "youtube": {
+  "title": "시체에 채찍 300대를 내리친 남자, 그리고 복수에 성공한 4명의 그 다음 | 사기 속 복수자들",
+  "description_hook": "복수에 성공한 네 사람. 사마천이 정말 적고 싶었던 것은 복수가 끝난 다음 장면이었습니다.",
+  "tags": [
+   "사기",
+   "사마천",
+   "오자서",
+   "와신상담",
+   "손빈",
+   "범수",
+   "중국사",
+   "고전",
+   "Shiji Files"
+  ],
+  "video_id": null,
+  "status": "draft"
+ },
+ "flow": {
+  "style": "Cinematic historical drama, ancient China Warring States era, muted ink-wash color palette, volumetric light, 16:9, no text, no subtitles",
+  "clips": [
+   {
+    "src": "flow_clips/01.mp4",
+    "prompt": "Hook: a lone man in a dark robe stands before an opened royal tomb at dusk, holding a whip, wind and dust, slow push-in"
+   },
+   {
+    "src": "flow_clips/02.mp4",
+    "prompt": "Wu Zixu flees alone across a misty river at night in a small boat, torches of pursuers on the shore behind him"
+   },
+   {
+    "src": "flow_clips/03.mp4",
+    "prompt": "Wu army with banners pours through the shattered gates of the Chu capital Ying, smoke rising, wide aerial shot"
+   },
+   {
+    "src": "flow_clips/04.mp4",
+    "prompt": "An old minister in court robes looks up at the sky holding a bronze sword, rain begins, the palace hall is empty behind him"
+   },
+   {
+    "src": "flow_clips/05.mp4",
+    "prompt": "A defeated king in plain clothes ploughs a muddy field himself, a small dried gall bladder hangs by a simple wooden seat"
+   },
+   {
+    "src": "flow_clips/06.mp4",
+    "prompt": "Yue soldiers surround a mountain fortress at dawn, an old king in white covers his face with a cloth sleeve"
+   },
+   {
+    "src": "flow_clips/07.mp4",
+    "prompt": "Two young scholars study bamboo military scrolls together by lamplight, one glances at the other with envy"
+   },
+   {
+    "src": "flow_clips/08.mp4",
+    "prompt": "Night ambush on a narrow mountain road, a torch is lit under a stripped white tree trunk with writing, thousands of crossbows fire from both slopes"
+   },
+   {
+    "src": "flow_clips/09.mp4",
+    "prompt": "A bloodied man wrapped in a reed mat lies in a dim latrine courtyard while drunk guests laugh in a lit banquet hall nearby"
+   },
+   {
+    "src": "flow_clips/10.mp4",
+    "prompt": "A Qin chancellor in black robes sits high in a grand hall, a frightened envoy kneels below in front of a trough of horse fodder"
+   }
+  ],
+  "images": [
+   {
+    "src": "scenes/00_hook.jpg",
+    "prompt": "Four shadowed figures in ancient Chinese robes standing apart in fog: a man with a whip, a king with a gall bladder, a man seated in a wagon, a man wrapped in a reed mat; dramatic backlight"
+   }
+  ]
+ },
+ "sources": [
+  {
+   "chapter": "ch01_wuzixu",
+   "ref": "사기 권66 오자서열전",
+   "passages": [
+    "KR2a0001_500#70",
+    "KR2a0001_500#78",
+    "KR2a0001_500#84",
+    "KR2a0001_500#89"
+   ]
+  },
+  {
+   "chapter": "ch02_goujian",
+   "ref": "사기 권41 월왕구천세가",
+   "passages": [
+    "KR2a0001_400#668",
+    "KR2a0001_400#673",
+    "KR2a0001_400#675"
+   ]
+  },
+  {
+   "chapter": "ch03_sunbin",
+   "ref": "사기 권65 손자오기열전",
+   "passages": [
+    "KR2a0001_500#52",
+    "KR2a0001_500#53",
+    "KR2a0001_500#55"
+   ]
+  },
+  {
+   "chapter": "ch04_fanju",
+   "ref": "사기 권79 범수채택열전",
+   "passages": [
+    "KR2a0001_500#730",
+    "KR2a0001_500#732",
+    "KR2a0001_500#733",
+    "KR2a0001_500#816",
+    "KR2a0001_500#817",
+    "KR2a0001_500#818",
+    "KR2a0001_500#822",
+    "KR2a0001_500#834",
+    "KR2a0001_500#902"
+   ]
+  },
+  {
+   "chapter": "ch05_outro",
+   "ref": "사기 권66 태사공왈",
+   "passages": [
+    "KR2a0001_500#89"
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "out": "scenes/01_wuzixu.png",
+   "kicker": "CHAPTER 01 · 오자서(伍子胥) · BC 522 — BC 484",
+   "hanja": "日暮途遠",
+   "title": "“해는 저물고 갈 길은 멀다.\n그래서 거꾸로 걷고 거슬러 행할 뿐이다.”",
+   "sub": "아버지와 형을 죽인 초나라 왕의 무덤을 파헤쳐 시신에 채찍 300대를 내리쳤지만,\n끝내 자신이 왕으로 세운 오나라 왕의 칼을 받은 복수자",
+   "foot": "SHIJI FILES · 사기 오자서열전(伍子胥列傳)"
+  },
+  {
+   "out": "scenes/02_goujian.png",
+   "kicker": "CHAPTER 02 · 월왕 구천(句踐) · BC 494 — BC 473",
+   "hanja": "嘗膽",
+   "title": "“너는 회계산의 치욕을\n잊었느냐?”",
+   "sub": "앉은 자리에 쓸개를 매달고 밥 먹을 때마다 핥으며 22년을 버텨 오나라를 무너뜨렸지만,\n복수가 끝나자 가장 큰 공을 세운 신하에게 칼을 보낸 왕",
+   "foot": "SHIJI FILES · 사기 월왕구천세가(越王句踐世家)"
+  },
+  {
+   "out": "scenes/03_sunbin.png",
+   "kicker": "CHAPTER 03 · 손빈(孫臏) · BC 353 — BC 341",
+   "hanja": "馬陵",
+   "title": "“방연, 이 나무 아래에서\n죽다.”",
+   "sub": "친구의 질투로 두 다리를 잃고 얼굴에 먹물이 새겨졌지만,\n수레 안에 앉은 채 13년 만에 마릉의 좁은 길로 그 친구를 불러들인 병법가",
+   "foot": "SHIJI FILES · 사기 손자오기열전(孫子吳起列傳)"
+  },
+  {
+   "out": "scenes/04_fanju.png",
+   "kicker": "CHAPTER 04 · 범수(范雎) · BC 266 — BC 255",
+   "hanja": "睚眥必報",
+   "title": "“밥 한 끼의 은혜도 반드시 갚고,\n눈 한 번 흘긴 원한도 반드시 갚는다.”",
+   "sub": "갈비뼈가 부러진 채 거적에 말려 변소에 버려졌던 사내가\n진나라 재상이 되어 돌아와 원수의 머리를 요구했다",
+   "foot": "SHIJI FILES · 사기 범수채택열전(范雎蔡澤列傳)"
+  },
+  {
+   "out": "scenes/05_outro.png",
+   "kicker": "SHIJI FILES · EP.03 EPILOGUE",
+   "hanja": "怨毒之於人甚矣哉",
+   "title": "“원한의 독이 사람에게 미치는 것이\n이토록 무섭구나.”",
+   "sub": "— 사마천 《사기(史記)》 권66 오자서열전 태사공왈",
+   "foot": "NEXT EPISODE · 다음 주 일요일 저녁 8시"
+  }
+ ],
+ "chapters": [
+  {
+   "id": "ch00_hook",
+   "title": "00:00 복수에 성공한 4명, 그 다음엔 무슨 일이 일어났나",
+   "ko": "기원전 506년, 초나라의 수도가 함락됩니다. 성 안으로 들어온 한 남자가 가장 먼저 찾은 것은 살아 있는 왕이 아니었습니다. 그는 이미 죽어 땅에 묻힌 왕의 무덤을 파헤쳤고, 관에서 시신을 끌어내 채찍으로 300대를 내리쳤습니다. 아버지와 형을 죽인 원수에게 16년 만에 돌려준 대답이었죠. 사마천의 사기에는 이런 사람들이 여럿 나옵니다. 쓸개를 핥으며 22년을 버틴 왕, 두 다리를 잘리고도 13년 뒤 원수를 좁은 골짜기로 불러들인 병법가, 거적에 말려 변소에 버려졌다가 원수의 머리를 요구하는 재상이 되어 돌아온 사내. 네 사람 모두 복수에 성공합니다. 그런데 사기가 정말 하고 싶었던 이야기는 복수 그 자체가 아니라, 복수가 끝난 다음에 벌어진 일입니다. 오늘은 복수에 성공한 네 사람, 그리고 그 뒤에 그들에게 무슨 일이 일어났는지를 따라가 보겠습니다.",
+   "en_lines": [
+    "506 BC. The capital of Chu falls — and the first man through the gates goes looking for a king who is already dead.",
+    "He digs up the royal tomb, drags out the corpse, and whips it three hundred times.",
+    "It is his answer, sixteen years late, to the king who killed his father and brother.",
+    "Sima Qian's Records of the Grand Historian is full of people like him.",
+    "A king who tasted gall for twenty-two years. A strategist who lost both feet. A man left for dead in a latrine.",
+    "All four got their revenge. Today's question: what happened to them after?"
+   ],
+   "shots": [
+    {
+     "type": "flow",
+     "src": "flow_clips/01.mp4",
+     "w": 1.4,
+     "note": "Hook: opened tomb at dusk"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/03.mp4",
+     "w": 1.0,
+     "note": "Ying falls"
+    },
+    {
+     "type": "img",
+     "src": "scenes/00_hook.jpg",
+     "w": 1.0,
+     "zoom_in": true,
+     "note": "Flow image: four silhouettes"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/08.mp4",
+     "w": 1.0,
+     "note": "Maling teaser"
+    }
+   ]
+  },
+  {
+   "id": "ch01_wuzixu",
+   "title": "01:03 1. 오자서 — 시신에 채찍을 든 복수자 (일모도원)",
+   "ko": "첫 번째 사람, 오자서입니다. 그의 아버지 오사는 초나라 태자의 스승이었습니다. 그런데 간신의 모함으로 아버지가 옥에 갇히자, 초나라 평왕은 아들 둘을 불러들이라고 명합니다. 오면 아버지를 살려 주겠다는 약속과 함께요. 형 오상은 그것이 함정이라는 걸 알면서도 아버지 곁으로 갑니다. 그리고 동생에게 말하죠. 너는 가라, 네가 아버지의 원수를 갚을 수 있다면 나는 돌아가 죽겠다. 아버지와 형은 함께 처형되고, 오자서는 홀로 국경을 넘어 오나라로 도망칩니다. 사마천은 그가 강가에서 길을 구걸하며 밥을 빌어먹던 시절에도 단 한순간도 초나라를 잊은 적이 없었다고 적었습니다. 오자서는 오나라 공자 합려를 왕위에 올리고, 그의 군대를 이끌고 마침내 초나라 수도 영을 함락시킵니다. 하지만 원수 평왕은 이미 죽은 뒤였습니다. 그래서 그는 무덤을 파헤쳐 시신에 채찍 300대를 가합니다. 옛 친구 신포서가 사람을 보내 너무 심하지 않느냐고 묻자, 오자서는 이렇게 답합니다. 해는 저무는데 갈 길은 멀다. 그래서 나는 거꾸로 걷고, 거슬러 행할 뿐이다. 일모도원, 도행역시라는 말이 여기서 나왔습니다. 그런데 이야기는 여기서 끝나지 않습니다. 합려의 아들 부차가 왕이 된 뒤, 오자서는 월나라를 살려 두면 안 된다고 거듭 간언하다가 간신 백비의 모함을 받습니다. 부차가 보낸 것은 촉루라는 이름의 칼 한 자루였습니다. 오자서는 하늘을 우러러 탄식하고 마지막 말을 남깁니다. 내 눈을 뽑아 오나라 동문 위에 걸어 두어라. 월나라 군대가 쳐들어와 오나라를 멸망시키는 것을 보겠다. 그리고 스스로 목숨을 끊습니다. 아버지의 원수는 갚았지만, 그는 자신이 세운 왕의 손에 죽었습니다.",
+   "en_lines": [
+    "First: Wu Zixu. His father, tutor to the Crown Prince of Chu, was jailed on a slanderous charge.",
+    "King Ping summoned both sons, promising to spare the father. The elder brother went, knowing it was a trap.",
+    "'Go,' he told Wu Zixu. 'If you can avenge our father, I will go back and die.'",
+    "Father and brother were executed. Wu Zixu fled alone to the state of Wu, begging for food on the road.",
+    "He helped Prince Helü seize the throne of Wu, then led its army into the Chu capital in 506 BC.",
+    "King Ping was already dead — so he dug up the tomb and whipped the corpse three hundred times.",
+    "When an old friend called it too much, he replied: 'The sun is setting and the road is long. So I walk backward and act against the grain.'",
+    "Years later, under Helü's son Fuchai, he kept warning that Yue must be destroyed — and was slandered for it.",
+    "The king sent him a sword. His last words: 'Pluck out my eyes and hang them on the east gate, so I can watch Yue march in.'",
+    "He avenged his father — and died by the hand of the king he had made."
+   ],
+   "shots": [
+    {
+     "type": "flow",
+     "src": "flow_clips/02.mp4",
+     "w": 1.4,
+     "note": "Night river escape"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/03.mp4",
+     "w": 1.1,
+     "note": "Wu army enters Ying"
+    },
+    {
+     "type": "img",
+     "src": "scenes/01_wuzixu.png",
+     "w": 1.1,
+     "zoom_in": true,
+     "note": "일모도원 card"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/01.mp4",
+     "w": 1.0,
+     "note": "Tomb and whip"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/04.mp4",
+     "w": 1.6,
+     "note": "Sword from the king"
+    }
+   ]
+  },
+  {
+   "id": "ch02_goujian",
+   "title": "03:05 2. 월왕 구천 — 쓸개를 핥으며 22년 (상담)",
+   "ko": "두 번째 사람은 오자서가 그토록 경계했던 바로 그 사람, 월나라 왕 구천입니다. 기원전 494년, 구천은 오왕 부차에게 크게 패해 회계산에 포위됩니다. 나라가 통째로 사라지기 직전, 그는 자신을 신하로 낮추고 항복을 청했고, 오자서의 반대에도 불구하고 부차는 그를 살려 보냅니다. 나라로 돌아온 구천은 앉는 자리 위에 쓸개를 매달아 두었습니다. 앉을 때도 누울 때도 그 쓸개를 올려다보고, 밥을 먹을 때마다 쓸개를 핥으며 스스로에게 물었습니다. 너는 회계산의 치욕을 잊었느냐. 흔히 와신상담이라고 하지만, 사기에 적힌 것은 장작 위에서 잤다는 이야기가 아니라 쓸개를 맛보았다는 이야기입니다. 왕은 직접 밭을 갈고, 왕비는 직접 베를 짰습니다. 밥상에 고기를 더하지 않고, 화려한 옷을 입지 않으며, 백성과 고생을 함께했습니다. 그리고 22년. 월나라 군대가 오나라를 3년 동안 포위한 끝에, 이번에는 부차가 고소산에 갇혀 항복을 청합니다. 구천은 마음이 약해졌지만, 참모 범려가 북을 울려 군대를 진격시킵니다. 하늘이 주는 것을 받지 않으면 도리어 그 벌을 받는다면서요. 부차는 스스로 목숨을 끊으며 얼굴을 천으로 가렸습니다. 나는 저승에서 오자서를 볼 낯이 없다. 오자서가 죽기 전에 남긴 예언이 그대로 이루어진 것입니다. 그런데 복수가 끝나자 범려는 곧바로 월나라를 떠납니다. 그리고 남아 있던 동료 문종에게 편지를 보내죠. 나는 새가 다 잡히면 좋은 활은 창고에 들어가고, 날랜 토끼가 죽으면 사냥개는 삶아진다. 우리 왕은 고난은 함께할 수 있어도 즐거움은 함께할 수 없는 사람이다. 문종은 머뭇거렸고, 얼마 뒤 구천은 그에게 칼을 보냅니다. 복수를 설계한 사람이, 복수가 끝나자 사라진 것입니다.",
+   "en_lines": [
+    "Second: Goujian, King of Yue — the very man Wu Zixu warned about.",
+    "Crushed by Fuchai in 494 BC and trapped on Mount Kuaiji, he surrendered as a servant — and was spared.",
+    "Back home, he hung a gall bladder over his seat and tasted it at every meal: 'Have you forgotten the shame of Kuaiji?'",
+    "The famous 'sleeping on firewood' isn't in the Records — the bitter gall is.",
+    "The king ploughed his own fields; the queen wove her own cloth. They ate plainly and shared the people's hardship.",
+    "Twenty-two years later, Yue besieged Wu for three years, and now Fuchai begged for mercy.",
+    "Goujian hesitated; his minister Fan Li sounded the drums anyway.",
+    "Fuchai covered his face before taking his life: 'I cannot face Wu Zixu in the next world.'",
+    "Then Fan Li left at once, warning his colleague: 'When the birds are gone, the good bow is put away. When the hare is dead, the hound is cooked.'",
+    "His colleague stayed. Soon the king sent him a sword."
+   ],
+   "shots": [
+    {
+     "type": "flow",
+     "src": "flow_clips/05.mp4",
+     "w": 1.6,
+     "note": "Ploughing king and gall"
+    },
+    {
+     "type": "img",
+     "src": "scenes/02_goujian.png",
+     "w": 1.1,
+     "zoom_in": true,
+     "note": "상담 card"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/06.mp4",
+     "w": 1.5,
+     "note": "Siege of Gusu, Fuchai covers face"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/05.mp4",
+     "w": 1.0
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/04.mp4",
+     "w": 1.0,
+     "note": "Sword again"
+    }
+   ]
+  },
+  {
+   "id": "ch03_sunbin",
+   "title": "05:11 3. 손빈 — 이 나무 아래에서 죽다 (마릉)",
+   "ko": "세 번째 사람, 손빈입니다. 손자병법의 손무의 후손이라고 전해지는 그는 젊은 시절 방연과 함께 병법을 배웠습니다. 방연은 먼저 위나라의 장군이 되었지만, 자신의 재능이 손빈에게 미치지 못한다는 것을 알고 있었습니다. 그래서 손빈을 몰래 불러들인 뒤 죄를 씌워 두 발을 자르고 얼굴에 먹물로 죄인의 표시를 새깁니다. 다시는 세상에 나오지 못하게 하려는 것이었죠. 손빈은 위나라에 온 제나라 사신을 몰래 만나 그의 수레에 숨어 제나라로 탈출합니다. 제나라 장군 전기의 손님이 된 그는 경마 내기에서 말을 상중하로 나눠 순서만 바꾸는 계책으로 전기에게 천금을 따 주고, 왕의 군사 스승이 됩니다. 걷지 못하는 그는 수레 안에 앉아서 전쟁을 지휘했습니다. 그리고 13년 뒤, 위나라가 한나라를 치자 제나라 군대가 다시 위나라로 향합니다. 손빈은 첫날 밥 짓는 아궁이를 10만 개 만들고, 다음 날 5만 개, 그다음 날 3만 개로 줄였습니다. 아궁이 수를 센 방연은 크게 기뻐합니다. 제나라 군사들이 겁쟁이라는 건 알았지만 사흘 만에 절반이 넘게 도망쳤구나. 방연은 보병을 버려두고 날랜 기병만 이끌고 밤낮으로 추격합니다. 손빈은 그가 해질 무렵 마릉에 닿을 것을 계산했습니다. 길이 좁고 양옆이 험한 곳이었죠. 그는 큰 나무의 껍질을 벗겨 하얀 속살에 글자를 쓰고, 활 잘 쏘는 군사 1만 명을 길 양쪽에 숨겨 두고 명령합니다. 밤에 불이 오르는 것을 보면 일제히 쏘아라. 그날 밤 방연은 정말로 그 나무 아래에 도착했고, 글씨를 읽으려고 불을 붙였습니다. 방연, 이 나무 아래에서 죽다. 글을 다 읽기도 전에 1만 개의 쇠뇌가 한꺼번에 날아왔습니다. 방연은 스스로 목을 찌르며 말했습니다. 결국 그 녀석의 이름을 세상에 떨치게 해 주었구나. 사기가 남긴 손빈의 마지막 문장은 이것뿐입니다. 손빈은 이로써 천하에 이름이 났고, 그 병법이 세상에 전해졌다.",
+   "en_lines": [
+    "Third: Sun Bin, said to descend from Sun Tzu himself. He studied strategy alongside Pang Juan.",
+    "Pang Juan became a general of Wei — and knew he could never match his old friend.",
+    "So he lured Sun Bin in, had his feet cut off, and his face tattooed as a criminal, to keep him hidden forever.",
+    "Sun Bin slipped out of Wei hidden in a Qi envoy's carriage, and became the military teacher of the King of Qi.",
+    "Unable to walk, he commanded from inside a covered wagon.",
+    "Thirteen years later, Qi marched on Wei again. Sun Bin built 100,000 cooking fires, then 50,000, then 30,000.",
+    "Pang Juan counted them and laughed: half of Qi's cowards have deserted in three days.",
+    "He left his infantry behind and raced ahead. Sun Bin calculated he would reach the narrow pass at Maling by dusk.",
+    "He stripped a great tree white and wrote on it: 'Pang Juan dies beneath this tree.' Ten thousand crossbowmen waited for a light.",
+    "That night Pang Juan lit a torch to read it. His last words: 'So I have made that boy famous.'"
+   ],
+   "shots": [
+    {
+     "type": "flow",
+     "src": "flow_clips/07.mp4",
+     "w": 1.5,
+     "note": "Two scholars, envy"
+    },
+    {
+     "type": "img",
+     "src": "scenes/03_sunbin.png",
+     "w": 1.1,
+     "zoom_in": true,
+     "note": "마릉 card"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/08.mp4",
+     "w": 2.0,
+     "note": "Maling ambush"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/07.mp4",
+     "w": 0.9
+    },
+    {
+     "type": "img",
+     "src": "scenes/00_hook.jpg",
+     "w": 0.8,
+     "zoom_in": false
+    }
+   ]
+  },
+  {
+   "id": "ch04_fanju",
+   "title": "07:28 4. 범수 — 변소에서 재상이 된 사내 (애자필보)",
+   "ko": "네 번째 사람, 범수입니다. 위나라 사람 범수는 사신 수가를 따라 제나라에 갔다가, 그의 말솜씨를 높이 산 제나라 왕에게서 금과 술을 선물 받습니다. 범수는 금을 사양했지만, 수가는 그가 나라의 기밀을 팔았다고 의심해 재상 위제에게 일러바칩니다. 위제는 범수를 매질하게 했고, 갈비뼈가 부러지고 이가 빠질 때까지 때렸습니다. 범수가 죽은 척하자 그를 거적에 둘둘 말아 변소에 던져 두었고, 술에 취한 손님들이 번갈아 그 위에 오줌을 누었습니다. 함부로 입을 놀리는 자에 대한 본보기였죠. 범수는 거적 속에서 지키던 사람에게 속삭여 겨우 빠져나왔고, 이름을 장록으로 바꾼 채 진나라로 건너가 마침내 진 소왕의 재상이 됩니다. 몇 년 뒤 바로 그 수가가 사신으로 진나라에 옵니다. 범수는 일부러 낡은 옷을 입고 그를 찾아갔고, 수가는 가엾게 여겨 두꺼운 비단 솜옷 한 벌을 건넵니다. 그리고 진나라 재상이 바로 눈앞의 범수라는 것을 알고는 웃옷을 벗고 무릎으로 기어가 죄를 빕니다. 범수는 그 솜옷 한 벌에 담긴 옛정을 보아 목숨만은 살려 줍니다. 하지만 잔치 자리에서 다른 나라 사신들은 모두 대청 위에 앉히고, 수가만 대청 아래에 앉혀 말먹이 콩과 여물을 앞에 놓고 죄인 둘이 양옆에서 말처럼 먹이게 했습니다. 그리고 말합니다. 위나라 왕에게 전하라. 당장 위제의 머리를 가져오라. 그렇지 않으면 대량성을 도륙하겠다. 위제는 조나라로 달아났지만 결국 갈 곳을 잃고 스스로 목숨을 끊습니다. 사마천은 범수를 이렇게 요약했습니다. 밥 한 끼의 은혜도 반드시 갚았고, 눈 한 번 흘긴 원한도 반드시 갚았다. 그런데 네 사람 가운데 범수만 다른 끝을 맞습니다. 그가 추천한 사람들이 잇달아 문제를 일으켜 자리가 위태로워지자, 채택이라는 유세객의 설득을 받아들여 병을 핑계로 스스로 재상의 도장을 내려놓은 것입니다.",
+   "en_lines": [
+    "Fourth: Fan Ju of Wei. On a mission to Qi, the Qi king admired his eloquence and sent him gold and wine.",
+    "He refused the gold — but his master suspected him of selling state secrets and reported him.",
+    "Wei's chancellor had him beaten until his ribs broke and his teeth fell out.",
+    "He played dead. They rolled him in a reed mat, threw him in the latrine, and drunk guests urinated on him.",
+    "He begged a guard to carry him out, escaped, changed his name, and rose to become chancellor of Qin.",
+    "Years later, his old master came to Qin as an envoy. Fan Ju met him in rags; the envoy pitied him and gave him a thick silk robe.",
+    "That robe saved the envoy's life — but at the banquet, he was fed horse fodder like an animal.",
+    "'Tell the King of Wei: bring me Wei Qi's head, or I will slaughter your capital.' Wei Qi fled, and later took his own life.",
+    "Sima Qian's summary: he repaid every meal of kindness, and every angry glance.",
+    "Yet he alone chose a different ending: persuaded by a rival, he pleaded illness and gave up his seal of office."
+   ],
+   "shots": [
+    {
+     "type": "flow",
+     "src": "flow_clips/09.mp4",
+     "w": 1.7,
+     "note": "Latrine and reed mat"
+    },
+    {
+     "type": "img",
+     "src": "scenes/04_fanju.png",
+     "w": 1.1,
+     "zoom_in": true,
+     "note": "애자필보 card"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/10.mp4",
+     "w": 1.8,
+     "note": "Horse fodder banquet"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/09.mp4",
+     "w": 0.9
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/10.mp4",
+     "w": 1.0
+    }
+   ]
+  },
+  {
+   "id": "ch05_outro",
+   "title": "09:41 에필로그 — 사마천은 왜 복수의 다음 장면을 적었나",
+   "ko": "네 사람은 모두 원수를 갚았습니다. 하지만 오자서는 자신이 세운 왕에게 칼을 받았고, 구천의 복수를 설계한 문종도 똑같이 왕이 보낸 칼을 받았습니다. 손빈은 이름만 남기고 기록에서 사라졌고, 범수는 물러날 때를 알아 스스로 자리에서 내려왔습니다. 사마천은 오자서 열전 끝에 이렇게 적었습니다. 원한의 독이 사람에게 미치는 것이 이토록 무섭구나. 작은 의리를 버리고 큰 치욕을 씻어 이름을 후세에 남겼으니, 굳센 대장부가 아니면 누가 이런 일을 해낼 수 있었겠는가. 이 문장을 쓴 사마천 자신도 궁형이라는 치욕을 견디며 사기를 완성한 사람이었습니다. 그는 복수를 칭찬하지도, 비난하지도 않았습니다. 다만 치욕을 견딘 사람들이 그다음에 무엇을 선택했는지를 끝까지 적어 두었습니다.",
+   "en_lines": [
+    "All four had their revenge. Wu Zixu was handed a sword by his own king; so was the minister who planned Goujian's comeback.",
+    "Sun Bin vanished from the record, leaving only his name. Fan Ju knew when to step down.",
+    "Sima Qian closed Wu Zixu's biography with this: 'How terrible is the poison of resentment in a man.'",
+    "'He cast aside a small duty to wash away a great shame. Who but a man of iron could have done it?'",
+    "Sima Qian himself endured castration to finish his history.",
+    "He neither praised revenge nor condemned it — he simply wrote down what came after."
+   ],
+   "shots": [
+    {
+     "type": "flow",
+     "src": "flow_clips/04.mp4",
+     "w": 1.0,
+     "note": "Closing montage"
+    },
+    {
+     "type": "img",
+     "src": "scenes/05_outro.png",
+     "w": 1.0,
+     "zoom_in": true,
+     "note": "Epilogue card"
+    }
+   ]
+  }
+ ]
+}
