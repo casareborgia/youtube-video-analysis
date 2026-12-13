@@ -112,6 +112,8 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(len(calls), 5)  # 장면 1 + 이어 붙이기 + 나레이션 + BGM 섞기 + 자막 넣은 완성본
         self.assertEqual(Path(calls[-1][-1]), out)
         self.assertIn("mov_text", calls[-1])
+        self.assertEqual(json.loads((ep_dir / "assembled.json").read_text())["file"], out.name)
+        self.assertEqual(lf.upload_state(ep_dir), "not_ready")  # 실제 파일은 만들지 않았다(ffmpeg 를 흉내만 냄)
 
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "ffmpeg 필요")
@@ -136,6 +138,94 @@ class RealRenderTests(unittest.TestCase):
         self.assertEqual(sorted(kinds), ["audio", "subtitle", "video"])
         self.assertIn('"width": 1920', streams)
         self.assertAlmostEqual(lf.probe_duration(out), durations["total_sec"], delta=0.5)
+
+
+class UploadTests(unittest.TestCase):
+    def setUp(self):
+        self.ep_dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.ep_dir, ignore_errors=True)
+        ep = minimal()
+        ep["youtube"] = {"title": "제목", "description_hook": "한 줄 소개", "tags": ["사기", "사마천"]}
+        ep["sources"] = [{"ref": "사기 권66 오자서열전"}, {"ref": "사기 권66 오자서열전"}]
+        ep["output"] = "out.mp4"
+        (self.ep_dir / "episode.json").write_text(json.dumps(ep), encoding="utf-8")
+        (self.ep_dir / "durations.json").write_text(json.dumps({"total_sec": 5.7, "chapters": [{"id": "c0", "title": "00:00 시작", "audio_dur": 5.0, "pad": 0.7}]}))
+        (self.ep_dir / "subtitles_en_full.srt").write_text("1\n00:00:00,000 --> 00:00:01,000\nHi\n")
+        self.ep = lf.load_episode(self.ep_dir)
+
+    def ready(self):
+        (self.ep_dir / "out.mp4").write_bytes(b"x")
+        (self.ep_dir / "assembled.json").write_text(json.dumps({"file": "out.mp4", "seconds": 5.7}))
+
+    def fake_uploader(self, caption_error=None):
+        calls = {}
+        class U:
+            @staticmethod
+            def upload_video(**kw):
+                calls["video"] = kw
+                return {"video_id": "VID123", "url": "https://youtu.be/VID123"}
+            @staticmethod
+            def upload_caption(video_id, srt, lang, name="", channel_id=None):
+                if caption_error:
+                    raise RuntimeError(caption_error)
+                calls["caption"] = (video_id, lang, channel_id)
+                return {"id": "cap1", "language": lang}
+        return U, calls
+
+    def test_metadata_has_chapters_sources_and_ai_note(self):
+        meta = lf.youtube_metadata(self.ep, json.loads((self.ep_dir / "durations.json").read_text()))
+        self.assertEqual(meta["title"], "제목")
+        d = meta["description"]
+        self.assertTrue(d.startswith("한 줄 소개"))
+        self.assertIn("00:00 시작", d)
+        self.assertEqual(d.count("사기 권66 오자서열전"), 1)
+        self.assertIn("AI", d)
+        self.assertIn("#사기 #사마천", d)
+
+    def test_state_and_refusals(self):
+        self.assertEqual(lf.upload_state(self.ep_dir), "not_ready")
+        with self.assertRaises(lf.EpisodeError):
+            lf.upload(self.ep, self.ep_dir, "2026-12-20T20:00:00+09:00", "UC1", execute=True)
+        self.ready()
+        self.assertEqual(lf.upload_state(self.ep_dir), "ready")
+        with self.assertRaises(lf.EpisodeError):
+            lf.upload(self.ep, self.ep_dir, "2026-12-20T20:00:00+09:00", "", execute=True)
+
+    def test_dry_run_uploads_nothing(self):
+        self.ready()
+        U, calls = self.fake_uploader()
+        out = lf.upload(self.ep, self.ep_dir, "2026-12-20T20:00:00+09:00", "UC1", execute=False, uploader=U)
+        self.assertTrue(out["dry_run"])
+        self.assertEqual(calls, {})
+        self.assertFalse((self.ep_dir / "upload_result.json").exists())
+
+    def test_execute_uploads_private_scheduled_with_caption_once(self):
+        self.ready()
+        U, calls = self.fake_uploader()
+        out = lf.upload(self.ep, self.ep_dir, "2026-12-20T20:00:00+09:00", "UC1", execute=True, uploader=U)
+        self.assertEqual(out["video_id"], "VID123")
+        kw = calls["video"]
+        self.assertEqual((kw["privacy"], kw["publish_at"], kw["channel_id"]), ("private", "2026-12-20T20:00:00+09:00", "UC1"))
+        self.assertTrue(kw["contains_synthetic_media"])
+        self.assertEqual(calls["caption"], ("VID123", "en", "UC1"))
+        saved = json.loads((self.ep_dir / "upload_result.json").read_text())
+        self.assertEqual(saved["caption"]["id"], "cap1")
+        self.assertEqual(lf.upload_state(self.ep_dir), "uploaded")
+        with self.assertRaises(lf.EpisodeError):
+            lf.upload(self.ep, self.ep_dir, "2026-12-20T20:00:00+09:00", "UC1", execute=True, uploader=U)
+
+    def test_caption_failure_keeps_upload_record(self):
+        self.ready()
+        U, _ = self.fake_uploader(caption_error="quota")
+        out = lf.upload(self.ep, self.ep_dir, "2026-12-20T20:00:00+09:00", "UC1", execute=True, uploader=U)
+        self.assertIn("quota", out["warnings"][0])
+        self.assertEqual(json.loads((self.ep_dir / "upload_result.json").read_text())["video_id"], "VID123")
+
+    def test_upload_command_needs_publish_at(self):
+        self.assertEqual(lf.main(["upload", str(self.ep_dir)]), 2)
+        self.ready()
+        self.assertEqual(lf.main(["upload", str(self.ep_dir), "--publish-at", "2026-12-20T20:00:00+09:00", "--channel-id", "UC1"]), 0)
+        self.assertFalse((self.ep_dir / "upload_result.json").exists())
 
 
 if __name__ == "__main__":

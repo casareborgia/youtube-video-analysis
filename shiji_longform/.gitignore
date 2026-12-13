@@ -7,3 +7,7 @@ _build/
 _build_full/
 audio/
 audio_full/
+
+# 이 PC 의 진행 기록 (조립 완료·업로드 결과) — 봇이 읽는다
+assembled.json
+upload_result.json

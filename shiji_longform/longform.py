@@ -21,13 +21,21 @@
   python shiji_longform/longform.py cards    <ep_dir>   # 챕터 카드 PNG (Chrome)
   python shiji_longform/longform.py assemble <ep_dir>   # 1920x1080 완성본
   python shiji_longform/longform.py all      <ep_dir>   # tts → bgm → cards → assemble
+  python shiji_longform/longform.py upload   <ep_dir> --publish-at 2026-12-20T20:00:00+09:00 --channel-id UC… [--execute]
+      # 완성본을 비공개로 올려 정한 시각에 공개 + 영어 자막. --execute 없으면 올릴 제목·설명만 보여 준다.
+      # 보통 SNS 봇이 일요일 20:00 승인 카드에서 승인을 받은 뒤 부른다.
+
+assemble 이 끝나면 assembled.json(완성본·길이)을, upload 가 끝나면 upload_result.json(영상 번호)을 남긴다.
+봇은 'assembled.json 이 있고 upload_result.json 이 없는 편'을 승인 대기로 본다.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -314,22 +322,130 @@ def assemble(ep: dict, ep_dir: Path) -> Path:
          "-metadata:s:a:0", "language=kor", "-metadata:s:s:0", "language=eng", "-metadata:s:s:0", "title=English",
          "-movflags", "+faststart", out])
     print(f"[{ep_dir.name}] 완성 → {out} ({total:.1f}초 / {total / 60:.1f}분)")
+    (ep_dir / "assembled.json").write_text(json.dumps(
+        {"file": out.name, "seconds": round(total, 2), "assembled_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")},
+        ensure_ascii=False, indent=2), encoding="utf-8")
     return out
+
+
+# ---------- 유튜브 ----------
+
+AI_NOTE = "나레이션은 AI 음성, 장면 영상은 AI(Google Flow)로 만들었습니다. 내용은 사마천 《사기》 원문을 근거로 했습니다."
+
+
+def youtube_metadata(ep: dict, durations: dict) -> dict:
+    """제목·설명(챕터 타임스탬프·원문 출처 포함)·태그."""
+    yt = ep.get("youtube") or {}
+    title = str(yt.get("title") or ep.get("key") or "").strip()
+    if not title:
+        raise EpisodeError("youtube.title 이 없습니다")
+    lines = []
+    if yt.get("description_hook"):
+        lines += [str(yt["description_hook"]).strip(), ""]
+    lines += chapter_marks(durations) + [""]
+    refs = []
+    for src in ep.get("sources") or []:
+        if src.get("ref") and src["ref"] not in refs:
+            refs.append(src["ref"])
+    if refs:
+        lines += ["원문: " + " · ".join(refs), ""]
+    lines += [AI_NOTE, "English subtitles (CC) available."]
+    tags = [str(t) for t in yt.get("tags") or []]
+    lines += ["", " ".join("#" + t.replace(" ", "") for t in tags[:5])] if tags else []
+    return {"title": title[:100], "description": "\n".join(lines).strip()[:4900], "tags": tags}
+
+
+def upload_state(ep_dir: Path) -> str:
+    """'uploaded'(올림) · 'ready'(조립 끝, 승인 대기) · 'not_ready'(아직 조립 전)."""
+    if (ep_dir / "upload_result.json").exists():
+        return "uploaded"
+    try:
+        done = json.loads((ep_dir / "assembled.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return "not_ready"
+    return "ready" if (ep_dir / str(done.get("file") or "")).is_file() else "not_ready"
+
+
+def upload(ep: dict, ep_dir: Path, publish_at: str, channel_id: str, execute: bool = False, uploader=None) -> dict:
+    """완성본을 비공개로 올리고 publish_at 에 공개되게 예약, 영어 자막을 붙인다. 한 번만 올린다."""
+    state = upload_state(ep_dir)
+    if state == "uploaded":
+        raise EpisodeError("이미 올린 편입니다(upload_result.json). 다시 올리지 않습니다.")
+    if state != "ready":
+        raise EpisodeError("아직 조립이 끝나지 않았습니다(assembled.json·완성본 없음).")
+    if not channel_id:
+        raise EpisodeError("올릴 채널(--channel-id)이 없습니다.")
+    durations = json.loads((ep_dir / "durations.json").read_text(encoding="utf-8"))
+    meta = youtube_metadata(ep, durations)
+    done = json.loads((ep_dir / "assembled.json").read_text(encoding="utf-8"))
+    video = ep_dir / done["file"]
+    thumb = ep_dir / "thumbnail.jpg"
+    plan = {"title": meta["title"], "description": meta["description"], "tags": meta["tags"], "file": str(video),
+            "publish_at": publish_at, "channel_id": channel_id, "thumbnail": str(thumb) if thumb.is_file() else None}
+    if not execute:
+        return {"dry_run": True, **plan}
+    if uploader is None:
+        sys.path.insert(0, str(HERE.parent))
+        import uploader  # 실제 업로드 때만
+    res = uploader.upload_video(
+        video_path=str(video), title=meta["title"], description=meta["description"], tags=meta["tags"],
+        privacy="private", publish_at=publish_at, thumbnail_path=plan["thumbnail"], category_id="27",
+        made_for_kids=False, channel_id=channel_id, default_language="ko", audio_language="ko",
+        contains_synthetic_media=True)
+    if not res.get("video_id"):
+        raise EpisodeError(f"업로드 응답에 영상 번호가 없습니다: {res}")
+    result = {"video_id": res["video_id"], "url": res.get("url") or f"https://youtu.be/{res['video_id']}",
+              "publish_at": publish_at, "channel_id": channel_id, "title": meta["title"],
+              "uploaded_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "warnings": list(res.get("warnings") or [])}
+    # 영상은 올라갔으니 먼저 기록한다(자막이 실패해도 다시 올리지 않도록)
+    (ep_dir / "upload_result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    srt = ep_dir / "subtitles_en_full.srt"
+    if srt.is_file():
+        try:
+            result["caption"] = uploader.upload_caption(res["video_id"], str(srt), "en", name="English", channel_id=channel_id)
+        except Exception as exc:  # 자막은 스튜디오에서 다시 붙일 수 있다
+            result["warnings"].append(f"영어 자막을 붙이지 못했습니다: {exc}")
+        (ep_dir / "upload_result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    return result
 
 
 # ---------- 명령 ----------
 
+COMMANDS = ("check", "plan", "tts", "bgm", "cards", "assemble", "all", "upload")
+
+
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
-    if len(argv) != 2 or argv[0] not in ("check", "plan", "tts", "bgm", "cards", "assemble", "all"):
+    if len(argv) < 2 or argv[0] not in COMMANDS:
         print(__doc__)
         return 2
-    cmd, ep_dir = argv[0], Path(argv[1]).resolve()
+    parser = argparse.ArgumentParser(prog="longform.py")
+    parser.add_argument("cmd", choices=COMMANDS)
+    parser.add_argument("ep_dir")
+    parser.add_argument("--publish-at", default="")
+    parser.add_argument("--channel-id", default="")
+    parser.add_argument("--execute", action="store_true")
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit:
+        return 2
+    cmd, ep_dir = args.cmd, Path(args.ep_dir).resolve()
     try:
         ep = load_episode(ep_dir)
     except EpisodeError as exc:
         print(exc)
         return 1
+    if cmd == "upload":
+        if not args.publish_at:
+            print("--publish-at 이 필요합니다 (예: 2026-12-20T20:00:00+09:00)")
+            return 2
+        try:
+            result = upload(ep, ep_dir, args.publish_at, args.channel_id, execute=args.execute)
+        except EpisodeError as exc:
+            print(exc)
+            return 1
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
     if cmd == "check":
         missing = missing_files(ep, ep_dir)
         print(f"[{ep_dir.name}] 형식 이상 없음 · 챕터 {len(ep['chapters'])} · 장면 {sum(len(c['shots']) for c in ep['chapters'])}"
