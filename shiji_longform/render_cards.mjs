@@ -1,51 +1,32 @@
-import puppeteer from "/Users/leeseungjun/.connect-ai/connect-ai-slides-web/0.7.0/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+
+// puppeteer-core 는 connect-ai-slides-web 설치본의 것을 쓴다. 판(0.6.0, 0.7.0 …)이 바뀌어도 찾도록 가장 높은 판을 고른다.
+// 다른 곳에 있으면 PUPPETEER_CORE 에 puppeteer-core.js 경로를 준다.
+function findPuppeteer() {
+  if (process.env.PUPPETEER_CORE) return process.env.PUPPETEER_CORE;
+  const root = path.join(os.homedir(), ".connect-ai", "connect-ai-slides-web");
+  const rel = "node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js";
+  const versions = fs.existsSync(root) ? fs.readdirSync(root) : [];
+  versions.sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+  for (const v of versions) {
+    const p = path.join(root, v, rel);
+    if (fs.existsSync(p)) return p;
+  }
+  throw new Error(`puppeteer-core 를 찾지 못했습니다: ${root}/<판>/${rel} (PUPPETEER_CORE 로 경로를 줄 수 있습니다)`);
+}
+const puppeteer = (await import(findPuppeteer())).default;
 
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
-const CARDS = [
-  {
-    out: "/Users/leeseungjun/coding/모션그래픽실습/shiji-longform/ep01-hanshin/scenes/05_outro.png",
-    kicker: "SHIJI FILES · EP.01 EPILOGUE",
-    hanja: "淮陰侯列傳",
-    title: "“한신이 겸손을 배웠다면,\n그의 공적은 주공과 태공에 버금갔을 것이다.”",
-    sub: "— 사마천 《사기(史記)》 권92 회음후열전",
-    foot: "NEXT EPISODE · 진(秦) 제국을 무너뜨린 4명의 남자",
-  },
-  {
-    out: "/Users/leeseungjun/coding/모션그래픽실습/shiji-longform/ep02-qin-fall/scenes/01_shangyang.png",
-    kicker: "CHAPTER 01 · 상앙(商鞅) · BC 356 — BC 338",
-    hanja: "作法自斃",
-    title: "“내가 만든 법이\n나를 이렇게 가두는구나.”",
-    sub: "귀족도 예외 없는 냉혹한 변법으로 진나라를 최강국으로 만들었지만,\n결국 자신이 세운 법에 쫓겨 국경 여관에서 최후를 맞은 설계자",
-    foot: "SHIJI FILES · 사기 상군열전(商君列傳)",
-  },
-  {
-    out: "/Users/leeseungjun/coding/모션그래픽실습/shiji-longform/ep02-qin-fall/scenes/02_lubuwei.png",
-    kicker: "CHAPTER 02 · 여불위(呂不韋) · BC 250 — BC 235",
-    hanja: "奇貨可居",
-    title: "“나라의 왕을 세우면\n이익이 몇 배입니까?”",
-    sub: "조나라 인질 왕자 자초에게 전 재산을 투자해 진시황의 시대를 열었지만,\n권력의 정점에서 스스로 생을 마감한 제국의 상인 승상",
-    foot: "SHIJI FILES · 사기 여불위열전(呂不韋列傳)",
-  },
-  {
-    out: "/Users/leeseungjun/coding/모션그래픽실습/shiji-longform/ep02-qin-fall/scenes/04_chensheng.png",
-    kicker: "CHAPTER 04 · 진승(陳勝) · BC 209 대택향 봉기",
-    hanja: "王侯將相 寧有種乎",
-    title: "“왕후장상의 씨가\n따로 있단 말인가!”",
-    sub: "폭우에 발이 묶인 900명의 농부가 들어 올린 대나무 창 하나가\n천 년을 꿈꾸던 진 제국을 15년 만에 무너뜨렸다",
-    foot: "SHIJI FILES · 사기 진섭세가(陳涉世家)",
-  },
-  {
-    out: "/Users/leeseungjun/coding/모션그래픽실습/shiji-longform/ep02-qin-fall/scenes/05_outro.png",
-    kicker: "SHIJI FILES · EP.02 EPILOGUE",
-    hanja: "史記 · 秦帝國",
-    title: "법으로 세운 제국은 법의 가혹함에 무너졌고,\n거짓을 진실이라 부른 순간 백성의 마음을 잃었다.",
-    sub: "2천 년 전 사마천의 기록은 지금도 같은 질문을 던집니다",
-    foot: "NEXT EPISODE · 강을 등진 미친 장군 — 한신(韓信)",
-  },
-];
+// 카드 내용은 편마다 episode.json 의 cards 에 있다. longform.py cards <ep_dir> 가 out 을 절대 경로로 바꾼 목록 파일을 넘긴다.
+const cardsFile = process.argv[2];
+if (!cardsFile) {
+  console.error("사용법: node render_cards.mjs <cards.json>  (보통 python shiji_longform/longform.py cards <편 폴더>)");
+  process.exit(2);
+}
+const CARDS = JSON.parse(fs.readFileSync(cardsFile, "utf8"));
 
 function buildHtml(c) {
   return `<!DOCTYPE html>
