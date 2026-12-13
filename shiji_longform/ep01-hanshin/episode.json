@@ -1,0 +1,310 @@
+{
+ "key": "ep01-hanshin",
+ "format": "single",
+ "language": "korean",
+ "output": "EP01_한신_FULL_16x9.mp4",
+ "voice": {
+  "name": "ko-KR-InJoonNeural",
+  "rate": "+6%",
+  "pitch": "+1Hz"
+ },
+ "pad": 0.7,
+ "bgm": {
+  "bpm": 96.0,
+  "root_hz": 146.83,
+  "mode": "war"
+ },
+ "youtube": {
+  "title": "가랑이 밑을 기던 거지가 20만 대군을 박살낸 미친 전술 | 사기 회음후열전 한신",
+  "video_id": "GuWSjrPlI2g"
+ },
+ "cards": [
+  {
+   "kicker": "SHIJI FILES · EP.01 EPILOGUE",
+   "hanja": "淮陰侯列傳",
+   "title": "“한신이 겸손을 배웠다면,\n그의 공적은 주공과 태공에 버금갔을 것이다.”",
+   "sub": "— 사마천 《사기(史記)》 권92 회음후열전",
+   "foot": "NEXT EPISODE · 진(秦) 제국을 무너뜨린 4명의 남자",
+   "out": "scenes/05_outro.png"
+  }
+ ],
+ "chapters": [
+  {
+   "id": "ch00_hook",
+   "title": "00:00 뒤에는 강, 앞에는 20만 대군",
+   "ko": "기원전 204년, 조나라의 험준한 협곡 정형구. 한나라 장군 한신은 전 세계 전쟁사에서도 손꼽히는 미친 진형을 펼칩니다. 앞에는 20만 조나라 정예 대군, 그리고 등 뒤에는 도망칠 곳 한 뼘 없는 차가운 강물. 병법의 교과서 손자병법에는 이렇게 적혀 있습니다. 산을 등지고 물을 앞에 두어라. 강을 등지고 진을 치는 것은 자살 행위다. 성벽 위에서 이를 내려다보던 조나라 장수들은 배를 잡고 비웃었습니다. 한신이 명장이라더니, 병법의 기본도 모르는 애송이로구나. 하지만 그날 해가 지기도 전에, 20만 대군은 단 하루 만에 흔적도 없이 무너졌습니다. 조나라의 총사령관은 목이 베였고, 조나라 왕은 포로로 잡혔습니다. 단 한 번의 전투로 천하의 판도를 뒤집어 버린 남자, 한신. 그런데 놀라운 사실이 하나 있습니다. 이 천재 대장군은 불과 몇 년 전까지만 해도, 시골 시장 바닥에서 동네 불량배의 가랑이 밑을 기어가던 이름 없는 거지 청년이었습니다. 도대체 무엇이 그를 천하 무적의 전쟁 신으로 만들었고, 왜 그는 끝내 자신이 세운 제국의 손에 비참하게 죽어야 했을까요? 오늘 사마천의 사기 회음후열전을 처음부터 끝까지 낱낱이 파헤쳐 봅니다.",
+   "en_lines": [
+    "204 BC, at the narrow mountain pass of Jingxing in the state of Zhao.",
+    "Han general Han Xin deploys one of the wildest formations in military history.",
+    "Ahead: 200,000 elite Zhao troops. Directly behind: freezing river water with zero escape.",
+    "Sun Tzu's Art of War warns: keep mountains at your back and water in front — backing onto a river is suicide.",
+    "From the fortress walls, Zhao commanders laughed: 'He doesn't even know the basics of war.'",
+    "Yet before sunset, those 200,000 soldiers were utterly shattered in a single day.",
+    "The Zhao commander was beheaded, and their king taken prisoner.",
+    "Yet only a few years earlier, this military genius was a penniless nobody crawling beneath a thug's legs in a dusty market.",
+    "What forged him into an undefeated god of war — and why was he executed by the very empire he built?",
+    "Today, we trace Sima Qian's complete Biography of the Marquis of Huaiyin."
+   ],
+   "shots": [
+    {
+     "type": "flow",
+     "src": "flow_clips/01.mp4",
+     "w": 1.3,
+     "note": "Han army lining up by river"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/02.mp4",
+     "w": 1.3,
+     "note": "Calm general gazing across river"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/07.mp4",
+     "w": 1.1,
+     "note": "Fierce river battle teaser"
+    },
+    {
+     "type": "img",
+     "src": "scenes/00_hook.jpg",
+     "w": 1.0,
+     "zoom_in": true
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/03.mp4",
+     "w": 1.2,
+     "note": "Marketplace teaser"
+    }
+   ]
+  },
+  {
+   "id": "ch01_gwaha",
+   "title": "01:15 굴욕의 날 — 불량배의 가랑이 밑을 기다 (과하지욕)",
+   "ko": "한신의 젊은 시절은 처참 그 자체였습니다. 고향 회음에서 그에게는 집도, 땅도, 벼슬도 없었습니다. 장사를 할 밑천도 없고, 농사를 지을 의지도 없었죠. 매일 남의 집을 전전하며 밥을 얻어먹다 보니, 동네 사람들 모두가 그를 귀찮아하고 무시했습니다. 심지어 어머니가 돌아가셨을 때도 장례 치를 돈이 없어 겨우 땅만 파서 묻었는데, 그 와중에도 묘터만큼은 훗날 만 가구가 들어설 넓고 높은 언덕을 골랐다고 합니다. 당장 먹을 밥 한 끼가 없으면서도, 가슴속에는 천하를 품고 있었던 겁니다. 그가 굶주려 강가에서 낚시를 하고 있을 때, 빨래하던 한 노파가 딱하게 여겨 수십 일 동안 밥을 나눠 주었습니다. 한신이 훗날 반드시 크게 갚겠다고 하자, 노파는 화를 내며 말했습니다. 사내대장부가 제 밥벌이도 못해서 불쌍해 밥을 준 것이지, 내가 보답을 바랐겠느냐. 그리고 얼마 뒤, 한신의 인생을 바꾼 그 유명한 사건이 벌어집니다. 회음 시장 한복판. 키가 크고 늘 긴 칼을 차고 다니던 한신을 동네 불량배가 가로막았습니다. 너는 덩치만 크고 칼을 차고 다니지만 속은 겁쟁이일 뿐이지. 죽을 각오가 있다면 그 칼로 나를 찔러라. 그럴 용기가 없다면 내 가랑이 밑으로 기어가라. 시장 사람들이 순식간에 몰려들어 손가락질하며 웃었습니다. 한신은 불량배를 몇 초 동안 조용히 노려보았습니다. 손은 칼자루 근처로 가지 않았습니다. 그리고 그는 아무 말 없이 흙바닥에 엎드려, 수많은 구경꾼이 보는 앞에서 불량배의 가랑이 밑을 천천히 기어 나갔습니다. 온 시장이 폭소로 뒤집어졌습니다. 사람들은 그를 회음 최고의 겁쟁이라고 불렀습니다. 하지만 사마천은 훗날 이렇게 기록했습니다. 한신이 칼을 뽑지 않은 것은 두려워서가 아니었다. 저 하찮은 불량배를 베고 살인죄로 목숨을 버리기엔, 자신이 가야 할 길이 너무 컸기 때문이다. 진짜 큰 뜻을 품은 사람은, 이길 가치가 없는 싸움에서 절대 칼을 뽑지 않습니다.",
+   "en_lines": [
+    "Han Xin's youth in Huaiyin was miserable — no home, no land, no rank.",
+    "Too poor to bury his mother properly, he still chose a vast hilltop grave site fit for ten thousand households.",
+    "Even while starving, his ambition spanned the entire realm.",
+    "An old washerwoman fed him by the river for weeks; when he promised to repay her, she scolded him for being a grown man who couldn't feed himself.",
+    "Soon after came the moment that defined him: in the crowded marketplace, a local thug blocked his way.",
+    "'You're big and carry a sword, yet you're a coward inside. Stab me if you dare — or crawl between my legs.'",
+    "The market erupted in laughter as Han Xin stared at him in silence.",
+    "His hand never touched his hilt. Slowly, he dropped to the dirt and crawled beneath the thug's legs.",
+    "Everyone called him the biggest coward in Huaiyin.",
+    "Yet Sima Qian noted: he wasn't afraid — he refused to throw away his destiny over a meaningless street brawl."
+   ],
+   "shots": [
+    {
+     "type": "flow",
+     "src": "flow_clips/03.mp4",
+     "w": 1.5,
+     "note": "Dusty marketplace humiliation"
+    },
+    {
+     "type": "img",
+     "src": "scenes/01_gwaha.jpg",
+     "w": 1.2,
+     "zoom_in": true
+    },
+    {
+     "type": "info",
+     "src": "timeline/out/motion.mp4",
+     "w": 1.4,
+     "note": "Han Xin life timeline"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/02.mp4",
+     "w": 1.3,
+     "note": "Resolve on riverbank"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/03.mp4",
+     "w": 1.2,
+     "note": "Market crowd"
+    }
+   ]
+  },
+  {
+   "id": "ch02_soha",
+   "title": "03:05 밤길에 천재를 붙잡다 — 소하월하추한신",
+   "ko": "진나라가 무너지고 천하가 대혼란에 빠지자, 한신은 마침내 칼을 들고 전장으로 향합니다. 그가 처음 찾아간 사람은 당시 최강의 패왕, 항우였습니다. 하지만 항우 진영에서 한신에게 주어진 자리는 창을 들고 문 앞을 지키는 하급 경비병에 불과했습니다. 한신은 여러 차례 항우에게 기막힌 전략을 올렸지만, 귀족 출신에 자존심이 강했던 항우는 이름 없는 떠돌이의 말을 단 한 번도 귀담아듣지 않았습니다. 결국 한신은 항우를 떠나, 서쪽 한중 땅으로 쫓겨나 있던 유방에게로 넘어갑니다. 하지만 유방 진영에서도 상황은 똑같았습니다. 군량 창고를 관리하는 작은 벼슬을 받았을 뿐, 심지어 법에 걸려 참수당할 뻔한 위기까지 겪습니다. 처형 직전 하늘을 보며 한신이 외쳤습니다. 한왕께서는 천하를 얻고 싶지 않으신가? 어찌하여 장사를 베려 하십니까! 그의 기개에 놀란 하후영이 목숨을 구해 주었고, 곧 유방의 오른팔인 승상 소하가 한신과 깊은 대화를 나누게 됩니다. 소하는 단번에 깨달았습니다. 이 청년은 평범한 장수가 아니라, 천하의 판을 바꿀 천재라는 것을. 하지만 유방은 여전히 한신을 중용하지 않았습니다. 결국 절망한 한신은 어느 달밤, 말에 올라타 한나라 진영을 몰래 떠나 버립니다. 그 소식을 들은 소하는 유방에게 보고할 시간조차 아까워, 곧장 말을 몰아 밤새 달빛 아래 한신을 쫓아갔습니다. 다음 날, 소하마저 도망쳤다는 소식에 유방은 분노로 얼굴이 하얗게 질렸습니다. 이틀 뒤 땀범벅이 되어 돌아온 소하에게 유방이 소리쳤습니다. 장수 수십 명이 도망쳤을 땐 가만히 있더니, 왜 한신 하나를 쫓아갔소? 소하가 단호하게 대답합니다. 다른 장수들은 얼마든지 다시 구할 수 있습니다. 하지만 한신은 천하에 둘도 없는 국사무쌍입니다. 대왕께서 평생 한중 구석에서만 왕 노릇을 하시려면 한신이 필요 없지만, 천하를 다투실 뜻이 있다면 반드시 그를 대장군으로 삼으셔야 합니다. 마침내 유방은 목욕재계하고 거대한 단을 쌓아, 모든 장수들이 보는 앞에서 거지 출신 청년 한신을 한나라 총사령관 대장군에 임명합니다. 그날 단 위에 오른 한신은 단 몇 마디로 항우의 약점을 꿰뚫고, 중원을 탈환할 완벽한 청사진을 펼쳐 보였습니다. 유방은 탄식했습니다. 내가 한신을 너무 늦게 만났구나.",
+   "en_lines": [
+    "When the Qin Empire collapsed, Han Xin finally drew his sword and joined the warlord Xiang Yu.",
+    "Yet Xiang Yu dismissed his strategies and kept him as a lowly gate guard.",
+    "Defected to Liu Bang of Han, Han Xin was again ignored — and nearly executed for a minor infraction.",
+    "Only Chief Minister Xiao He recognized his brilliance after a single deep conversation.",
+    "When a disillusioned Han Xin finally rode off into the night, Xiao He didn't even wait to tell the king — he galloped under the full moon to bring him back.",
+    "Furious, Liu Bang asked why he chased a nobody when dozens of officers had deserted.",
+    "'Other generals can be replaced,' Xiao He answered. 'Han Xin is peerless under heaven — Guoshi Wushuang.'",
+    "'If you want to contest the entire empire, only Han Xin can lead your armies.'",
+    "Liu Bang built a grand ceremonial altar and named the former beggar Supreme General of Han.",
+    "In minutes, Han Xin laid out the exact blueprint that would bring down Xiang Yu."
+   ],
+   "shots": [
+    {
+     "type": "flow",
+     "src": "flow_clips/01.mp4",
+     "w": 1.1,
+     "note": "Chaos of Chu-Han war"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/04.mp4",
+     "w": 1.5,
+     "note": "Xiao He moonlit horseback chase"
+    },
+    {
+     "type": "img",
+     "src": "scenes/02_soha.jpg",
+     "w": 1.1,
+     "zoom_in": false
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/05.mp4",
+     "w": 1.6,
+     "note": "Grand ceremonial stone altar"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/02.mp4",
+     "w": 1.1,
+     "note": "Supreme general gaze"
+    }
+   ]
+  },
+  {
+   "id": "ch03_baesujin",
+   "title": "05:00 병법의 금기를 깨다 — 정형 전투와 배수진",
+   "ko": "대장군이 된 한신의 진격은 폭풍 같았습니다. 관중을 되찾고, 위나라를 격파하고, 대나라를 무너뜨린 뒤 마침내 기원전 204년, 20만 대군이 버티고 있는 조나라 정형구 앞에 도착합니다. 당시 한신이 가진 병력은 겨우 3만 명. 그것도 대부분 방금 징집된 신병들이었습니다. 정면으로 부딪히면 100퍼센트 전멸하는 싸움. 여기서 한신은 전쟁사에 영원히 남을 5단계 함정을 설계합니다. 1단계, 야간 매복. 한신은 전투 전날 밤, 가장 발 빠른 기병 2천 명에게 한나라의 붉은 깃발을 하나씩 들려 조나라 성 뒤편 산속에 몰래 숨겼습니다. 그리고 명령합니다. 조나라 군대가 우리를 쫓아 성을 비우는 순간, 즉시 빈 성으로 들어가 조나라 깃발을 모두 뽑고 한나라 붉은 깃발을 꽂아라. 2단계, 배수진. 새벽이 되자 한신은 선봉 1만 명을 이끌고 강을 등진 채 진을 쳤습니다. 조나라 총사령관 진여는 성 위에서 이를 보고 폭소를 터뜨렸습니다. 3단계, 적군 유인. 한신이 직접 대장기를 앞세워 공격하는 척하다가, 곧바로 깃발과 북을 내던지고 강변 진지로 도망쳤습니다. 승리를 확신한 조나라 20만 대군은 성문을 활짝 열고 전원 쏟아져 나와 한신을 추격했습니다. 4단계, 결사 항전과 빈 성 기습. 강변에 몰린 한나라 병사들은 뒤로 물러서면 물에 빠져 죽는 상황. 살기 위해 미친 듯이 칼을 휘두르며 20만 대군을 필사적으로 막아냅니다. 바로 그 순간, 산 뒤에 숨어 있던 2천 명의 한나라 기병이 텅 빈 조나라 성으로 돌진해 성벽 가득 2천 개의 붉은 깃발을 꽂아 버렸습니다. 5단계, 20만 대군의 붕괴. 싸우다 지쳐 성으로 돌아가려던 조나라 병사들이 뒤를 돌아본 순간, 자기들의 성벽이 온통 한나라 붉은 깃발로 뒤덮여 있는 것을 보고 얼어붙었습니다. 한나라가 이미 우리 왕을 사로잡았다! 공포에 휩싸인 20만 대군은 무기를 내던지고 흩어졌고, 앞뒤에서 협공을 당하며 단 하루 만에 완전히 붕괴했습니다. 전투가 끝난 뒤 부하 장수들이 물었습니다. 도대체 병법에도 없는 배수진을 왜 치셨습니까? 한신이 웃으며 대답했습니다. 손자병법에 분명히 적혀 있소. 죽을 땅에 던져 놓아야 비로소 살고, 망할 곳에 빠뜨려야 비로소 살아남는다고. 급히 모은 신병들에게 도망칠 길을 열어 두었으면 첫 충돌에 모두 흩어졌을 것이오. 그래서 퇴로를 끊고 모두가 목숨 걸고 싸우게 만든 것이오.",
+   "en_lines": [
+    "In 204 BC, Han Xin reached Jingxing Pass with just 30,000 mostly raw recruits against 200,000 Zhao veterans.",
+    "A frontal clash meant certain annihilation — so he engineered a five-step trap.",
+    "Step one: under cover of night, 2,000 light cavalry hid behind the mountain carrying rolled crimson Han banners.",
+    "Step two: at dawn, 10,000 Han troops formed up with their backs directly against the freezing river.",
+    "Step three: Han Xin feigned a reckless charge, then dropped his drums and banners to lure the entire Zhao garrison out of their fortress.",
+    "Step four: trapped with nowhere to flee, the Han soldiers fought like demons — while the hidden cavalry stormed the empty Zhao walls and raised 2,000 red flags.",
+    "Step five: looking back at a fortress glowing red with enemy banners, panic tore through the 200,000-man army.",
+    "Caught in a pincer from front and rear, Zhao's might shattered in a single afternoon.",
+    "Later, Han Xin explained to his baffled officers: 'Sun Tzu himself wrote — place soldiers on deadly ground, and only then will they survive.'",
+    "'Give raw recruits an escape route, and they flee; cut off every exit, and they fight for their lives.'"
+   ],
+   "shots": [
+    {
+     "type": "info",
+     "src": "flow/out/motion.mp4",
+     "w": 1.5,
+     "note": "5-step Jingxing diagram"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/06.mp4",
+     "w": 1.3,
+     "note": "2,000 night cavalry"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/01.mp4",
+     "w": 1.2,
+     "note": "River formation"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/07.mp4",
+     "w": 1.5,
+     "note": "Desperate riverbank battle"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/08.mp4",
+     "w": 1.5,
+     "note": "Crimson banners on fortress"
+    },
+    {
+     "type": "img",
+     "src": "scenes/03_banners.jpg",
+     "w": 1.0,
+     "zoom_in": true
+    }
+   ]
+  },
+  {
+   "id": "ch04_tosagupaeng",
+   "title": "07:10 토사구팽 — 너무 완벽했던 천재의 비극",
+   "ko": "정형 전투 이후 한신은 단 한 번도 패배하지 않았습니다. 연나라를 항복시키고, 막강한 제나라를 평정했으며, 마침내 기원전 202년 해하 전투에서 사면초가 포위망으로 천하 최강 항우를 끝장냈습니다. 유방이 한나라 초대 황제 고조에 오를 수 있었던 것은, 사실상 한신이 천하를 떠받쳐 바친 덕분이었습니다. 하지만 전쟁이 끝난 순간, 한신의 비극이 시작됩니다. 싸울 적이 사라진 제국에서, 단 한 번도 패배한 적 없는 대장군은 황제에게 가장 위험한 존재가 되었습니다. 유방은 제왕이었던 한신의 군대를 기습적으로 빼앗아 초왕으로 옮겼고, 얼마 뒤에는 모반 혐의를 씌워 체포한 뒤 한낱 회음후로 강등시켜 수도 장안에 가두어 두었습니다. 어느 날 유방이 한신과 대화하며 물었습니다. 나는 몇 만의 군사를 지휘할 수 있겠소? 한신이 대답했습니다. 폐하께서는 10만 명 정도입니다. 그렇다면 그대는 몇 만이나 지휘할 수 있소? 한신이 웃으며 말했습니다. 신은 다다익선, 많으면 많을수록 좋습니다. 황제가 정색하며 되묻습니다. 그렇다면 어째서 나에게 잡혀 있소? 폐하께서는 병사를 부리는 재주는 부족하시나, 장수를 부리는 재주가 뛰어나시기 때문입니다. 하지만 그 솔직함은 권력자의 의심을 더 키울 뿐이었습니다. 결국 기원전 196년, 유방이 원정을 떠난 사이 황후 여후는 한신을 없애기로 결심합니다. 그리고 그 함정의 미끼로 나선 인물은 다름 아닌, 달밤에 한신을 쫓아가 대장군으로 만들었던 소하였습니다. 소하의 말을 믿고 아무 의심 없이 장락궁으로 들어간 한신은 그 자리에서 무사들에게 붙잡혀 결박당합니다. 처형 직전, 한신은 피를 토하듯 마지막 한 마디를 남겼습니다. 교활한 토끼가 죽으면 잘 달리던 사냥개도 삶아 먹히고, 높이 날던 새가 사라지면 좋은 활도 창고에 처박힌다더니. 천하가 이미 평정되었으니, 나 역시 삶아 먹힐 때가 되었구나. 중국 역사상 가장 완벽했던 전술가 한신은 그렇게 전장이 아닌, 어두운 궁궐 종실 바닥에서 쓸쓸히 생을 마감했습니다.",
+   "en_lines": [
+    "After Jingxing, Han Xin never lost a single battle — conquering Qi and crushing Xiang Yu at Gaixia.",
+    "Liu Bang became Emperor Gaozu of Han largely because Han Xin handed him the empire.",
+    "Yet the moment peace arrived, an undefeated genius became the emperor's greatest nightmare.",
+    "Stripped of his army and demoted to Marquis of Huaiyin, Han Xin was kept under quiet house arrest in the capital.",
+    "When asked how many troops he could command, Han Xin famously replied: 'The more, the better — Dada Yishan.'",
+    "In 196 BC, while the emperor was away, Empress Lü decided to eliminate him — using Xiao He, the very man who had discovered him, as bait.",
+    "Trusting his old mentor, Han Xin walked unarmed into Changle Palace and straight into an ambush.",
+    "Before the blade fell, he uttered the immortal lament: 'When the cunning hare dies, the hunting hound is boiled.'",
+    "'Now that the realm is at peace, my turn in the pot has come.'",
+    "China's most brilliant tactician died not on a battlefield, but in the dark shadows of a palace hall."
+   ],
+   "shots": [
+    {
+     "type": "flow",
+     "src": "flow_clips/08.mp4",
+     "w": 1.1,
+     "note": "Undefeated victories"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/05.mp4",
+     "w": 1.1,
+     "note": "Power tension"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/09.mp4",
+     "w": 1.7,
+     "note": "Dark Changle Palace corridor"
+    },
+    {
+     "type": "img",
+     "src": "scenes/04_palace.jpg",
+     "w": 1.2,
+     "zoom_in": true
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/09.mp4",
+     "w": 1.3,
+     "note": "Tragic walk to bronze door"
+    }
+   ]
+  },
+  {
+   "id": "ch05_outro",
+   "title": "09:15 사마천이 남긴 마지막 문장",
+   "ko": "사마천은 회음후열전의 맨 마지막에 이렇게 적었습니다. 한신이 도리를 배우고 겸손하여 자신의 공을 뽐내지 않았다면, 그의 이름은 주공과 태공에 버금갔을 것이다. 시장 바닥의 굴욕을 견뎌 내고 20만 대군의 마음까지 읽었던 천재. 그러나 그가 끝내 읽지 못한 단 하나는 적의 진영이 아니라, 승리가 끝난 뒤 변해 버린 권력의 마음이었습니다. 만약 여러분이 한신이었다면, 전쟁이 끝난 뒤 어떤 선택을 하셨을까요? 댓글로 생각을 남겨 주세요. 다음 편에서는 사슴을 말이라 우기며 천 년 제국 진나라를 15년 만에 무너뜨린 네 남자의 이야기를 이어갑니다. 구독과 알림 설정으로 다음 사기 파일을 만나보세요.",
+   "en_lines": [
+    "At the close of his biography, Sima Qian wrote:",
+    "'Had Han Xin practiced humility and not boasted of his merit, his legacy would have rivaled the Duke of Zhou.'",
+    "He endured market humiliation and read the minds of 200,000 enemies — yet failed to read the heart of power after victory.",
+    "If you had been Han Xin, what choice would you have made? Share your thoughts in the comments.",
+    "Next episode: the four men who shattered the Qin Empire in just 15 years. Subscribe to Shiji Files for more."
+   ],
+   "shots": [
+    {
+     "type": "flow",
+     "src": "flow_clips/10.mp4",
+     "w": 1.4,
+     "note": "Bamboo slips by candlelight"
+    },
+    {
+     "type": "img",
+     "src": "scenes/05_outro.png",
+     "w": 1.2,
+     "zoom_in": true
+    }
+   ]
+  }
+ ]
+}

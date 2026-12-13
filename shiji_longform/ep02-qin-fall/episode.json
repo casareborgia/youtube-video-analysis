@@ -1,0 +1,314 @@
+{
+ "key": "ep02-qin-fall",
+ "format": "theme",
+ "language": "korean",
+ "output": "EP02_진제국멸망_FULL_16x9.mp4",
+ "voice": {
+  "name": "ko-KR-InJoonNeural",
+  "rate": "+6%",
+  "pitch": "+1Hz"
+ },
+ "pad": 0.7,
+ "bgm": {
+  "bpm": 84.0,
+  "root_hz": 130.81,
+  "mode": "empire"
+ },
+ "youtube": {
+  "title": "천 년을 갈 줄 알았던 진나라가 15년 만에 무너진 진짜 이유 | 진 제국을 끝낸 4명의 남자",
+  "video_id": "TiGzqEaDNYU"
+ },
+ "cards": [
+  {
+   "kicker": "CHAPTER 01 · 상앙(商鞅) · BC 356 — BC 338",
+   "hanja": "作法自斃",
+   "title": "“내가 만든 법이\n나를 이렇게 가두는구나.”",
+   "sub": "귀족도 예외 없는 냉혹한 변법으로 진나라를 최강국으로 만들었지만,\n결국 자신이 세운 법에 쫓겨 국경 여관에서 최후를 맞은 설계자",
+   "foot": "SHIJI FILES · 사기 상군열전(商君列傳)",
+   "out": "scenes/01_shangyang.png"
+  },
+  {
+   "kicker": "CHAPTER 02 · 여불위(呂不韋) · BC 250 — BC 235",
+   "hanja": "奇貨可居",
+   "title": "“나라의 왕을 세우면\n이익이 몇 배입니까?”",
+   "sub": "조나라 인질 왕자 자초에게 전 재산을 투자해 진시황의 시대를 열었지만,\n권력의 정점에서 스스로 생을 마감한 제국의 상인 승상",
+   "foot": "SHIJI FILES · 사기 여불위열전(呂不韋列傳)",
+   "out": "scenes/02_lubuwei.png"
+  },
+  {
+   "kicker": "CHAPTER 04 · 진승(陳勝) · BC 209 대택향 봉기",
+   "hanja": "王侯將相 寧有種乎",
+   "title": "“왕후장상의 씨가\n따로 있단 말인가!”",
+   "sub": "폭우에 발이 묶인 900명의 농부가 들어 올린 대나무 창 하나가\n천 년을 꿈꾸던 진 제국을 15년 만에 무너뜨렸다",
+   "foot": "SHIJI FILES · 사기 진섭세가(陳涉世家)",
+   "out": "scenes/04_chensheng.png"
+  },
+  {
+   "kicker": "SHIJI FILES · EP.02 EPILOGUE",
+   "hanja": "史記 · 秦帝國",
+   "title": "법으로 세운 제국은 법의 가혹함에 무너졌고,\n거짓을 진실이라 부른 순간 백성의 마음을 잃었다.",
+   "sub": "2천 년 전 사마천의 기록은 지금도 같은 질문을 던집니다",
+   "foot": "NEXT EPISODE · 강을 등진 미친 장군 — 한신(韓信)",
+   "out": "scenes/05_outro.png"
+  }
+ ],
+ "chapters": [
+  {
+   "id": "ch00_hook",
+   "title": "00:00 천 년 제국이 15년 만에 무너진 진짜 이유",
+   "ko": "500년 동안 끝없이 피를 흘리던 춘추전국시대를 끝내고, 중국 역사상 최초의 통일 제국을 세운 진나라. 진시황은 스스로를 최초의 황제, 시황제라 부르며 자신의 제국이 2세, 3세를 넘어 만 세대까지 영원히 이어질 거라 확신했습니다. 만리장성을 쌓고, 문자와 도량형을 통일하고, 천하의 모든 무기를 녹여 12개의 거대한 청동상을 만들었죠. 지구상 그 어떤 외적도 무너뜨릴 수 없을 것 같던 최강의 군사 제국. 그런데 믿기 힘든 일이 벌어집니다. 천 년을 갈 줄 알았던 진 제국은 통일 후 불과 15년 만에 잿더미가 되어 역사에서 사라졌습니다. 도대체 왜였을까요? 강력한 외적이 쳐들어와서가 아니었습니다. 제국을 세운 냉혹한 법의 설계자, 왕을 돈으로 산 천재 상인, 사슴을 말이라 우기며 진실을 죽인 환관, 그리고 폭우 속에 발이 묶인 이름 없는 농부 한 명. 오늘 사마천의 사기가 기록한 진 제국 흥망의 결정적 네 남자를 하나의 이야기로 연결해 보겠습니다.",
+   "en_lines": [
+    "Ending 500 years of endless bloodshed, Qin forged China's very first unified empire.",
+    "Qin Shi Huang declared himself the First Emperor, convinced his dynasty would last ten thousand generations.",
+    "He built the Great Wall, unified writing and measures, and melted every weapon in the realm into twelve giant bronze statues.",
+    "Yet this seemingly invincible superpower burned to ashes just 15 years after unification.",
+    "Not by foreign invasion — but from within.",
+    "A ruthless lawmaker, a merchant who bought a king, a eunuch who murdered truth, and a farmer trapped in the rain.",
+    "Today, we connect the four decisive men in Sima Qian's Records who built and broke the Qin Empire."
+   ],
+   "shots": [
+    {
+     "type": "flow",
+     "src": "flow_clips/01.mp4",
+     "w": 1.4,
+     "note": "Obsidian Qin palace & Great Wall"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/05.mp4",
+     "w": 1.3,
+     "note": "Black-armored Qin army marching"
+    },
+    {
+     "type": "info",
+     "src": "timeline/out/motion.mp4",
+     "w": 1.5,
+     "note": "Qin Empire timeline"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/10.mp4",
+     "w": 1.2,
+     "note": "Burning palace teaser"
+    }
+   ]
+  },
+  {
+   "id": "ch01_shangyang",
+   "title": "01:15 1. 상앙 — 자신이 만든 법에 죽은 설계자 (작법자폐)",
+   "ko": "첫 번째 남자, 상앙입니다. 원래 진나라는 서쪽 변방의 가난하고 낙후된 시골 나라에 불과했습니다. 이 약소국을 천하 최강의 전쟁 기계로 개조한 인물이 바로 기원전 356년 변법을 단행한 법가 사상가 상앙입니다. 상앙의 원칙은 단 하나였습니다. 신분과 혈통에 관계없이 오직 법과 공적만으로 상벌을 내린다. 그는 백성들이 법을 믿게 하기 위해 수도 남문에 나무 기둥 하나를 세우고, 북문으로 옮기는 사람에게 금 50냥을 주겠다고 선언했습니다. 반신반의하던 한 백성이 기둥을 옮기자 상앙은 즉시 금 50냥을 내주며, 국가의 약속은 단 한 번도 거짓이 없음을 증명했죠. 이어서 그는 귀족의 특권을 모조리 박탈하고, 전장에서 적의 수급을 베어 오는 자에게만 벼슬과 땅을 주었습니다. 심지어 태자가 법을 어기자, 태자 대신 태자의 스승 두 명에게 얼굴에 먹물을 새기고 코를 베는 극형을 내렸습니다. 효과는 엄청났습니다. 진나라는 불과 20년 만에 최강의 부국강병을 이루었고, 결국 훗날 천하 통일의 발판을 마련했습니다. 하지만 상앙의 법은 너무나 가혹했고, 그는 귀족들 모두의 원수가 되었습니다. 자신을 지켜주던 효공이 죽고, 옛 태자가 혜문왕으로 즉위하자 즉시 상앙에게 반역 누명이 씌워집니다. 밤중에 변장을 하고 국경으로 도망친 상앙은 작은 여관 문을 두드렸습니다. 하룻밤만 재워 주시오. 하지만 여관 주인은 고개를 저었습니다. 상앙 공께서 만드신 법에 따라, 신분증이 없는 손님을 재우면 저도 함께 처형당합니다. 그 순간 상앙은 하늘을 보며 깊은 탄식을 내뱉었습니다. 아, 내가 만든 법의 폐단이 마침내 나 자신에게까지 미쳤구나. 결국 붙잡힌 상앙은 다섯 대의 수레에 몸이 찢기는 거열형으로 최후를 맞았습니다. 작법자폐. 진 제국을 세운 무자비한 법치는, 100년 뒤 제국 전체의 목을 조르는 부메랑이 되어 돌아옵니다.",
+   "en_lines": [
+    "First: Shang Yang, the architect who turned backward frontier Qin into an unstoppable war machine in 356 BC.",
+    "To prove the state kept its word, he offered 50 gold pieces simply to move a wooden pole from the south gate to the north — and paid immediately.",
+    "He stripped nobles of hereditary privilege, rewarding only battlefield merit and enforcing merciless Legalist codes.",
+    "When the crown prince broke the law, Shang Yang punished the prince's own tutors with facial branding and mutilation.",
+    "Qin grew invincible — but Shang Yang made mortal enemies of the entire aristocracy.",
+    "When his patron Duke Xiao died, the former prince took the throne and accused Shang Yang of treason.",
+    "Fleeing in disguise at night, he begged a border innkeeper for shelter.",
+    "'Under Lord Shang's own law,' the innkeeper refused, 'housing a guest without papers means execution.'",
+    "Shang Yang sighed: 'The harshness of the law I forged has trapped me at last.'",
+    "Captured and torn apart by five chariots, his ruthless legal system would one day strangle the entire empire."
+   ],
+   "shots": [
+    {
+     "type": "flow",
+     "src": "flow_clips/02.mp4",
+     "w": 1.5,
+     "note": "Harsh law decrees in public square"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/05.mp4",
+     "w": 1.2,
+     "note": "Qin military rise"
+    },
+    {
+     "type": "img",
+     "src": "scenes/01_shangyang.png",
+     "w": 1.1,
+     "zoom_in": true,
+     "note": "작법자폐 card"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/03.mp4",
+     "w": 1.6,
+     "note": "Rainy night border inn refusal"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/02.mp4",
+     "w": 1.0
+    }
+   ]
+  },
+  {
+   "id": "ch02_lubuwei",
+   "title": "03:20 2. 여불위 — 왕을 사서 제국을 설계한 상인 (기화가거)",
+   "ko": "두 번째 남자, 대상인 여불위입니다. 진나라가 최강국이 된 뒤, 이번에는 제국의 왕좌 자체를 하나의 투자 상품으로 본 남자가 나타납니다. 어느 날 조나라 수도 한단에서 장사를 하던 여불위는, 남루한 차림으로 인질 생활을 하던 진나라 왕자 자초를 발견합니다. 왕자라지만 서열도 낮고 아무도 관심을 두지 않던 버려진 인질이었죠. 하지만 여불위의 눈은 번뜩였습니다. 저자는 기이한 보물이다. 사두면 반드시 큰 이익이 난다. 바로 기화가거였습니다. 집으로 돌아온 여불위가 아버지에게 묻습니다. 농사를 지으면 이익이 몇 배입니까? 열 배다. 보석을 팔면 이익이 몇 배입니까? 백 배다. 그럼 나라의 왕을 세우면 이익이 몇 배입니까? 그건 셀 수조차 없지. 그날부터 여불위는 전 재산을 털어 아무도 거들떠보지 않던 자초에게 올인합니다. 자초를 화려하게 꾸며 명사들과 교류하게 하고, 진나라 태자의 총애를 받던 화양부인에게 막대한 보물을 바쳐 자초를 양자로 삼게 만들었습니다. 마침내 자초는 기적처럼 진나라 왕위에 올랐고, 여불위는 일개 상인에서 제국 최고의 권력자 승상이 됩니다. 그리고 자초의 뒤를 이어 왕위에 오른 어린 소년이 바로, 훗날 천하를 통일하는 진시황 영정이었습니다. 여불위는 어린 진시황 대신 국정을 이끌며 천하의 학자 3천 명을 모아 여씨춘추를 편찬할 만큼 절대 권력을 누렸습니다. 하지만 권력 투자에는 치명적인 끝이 있었습니다. 성인이 된 진시황은 자신을 어린아이 취급하며 권력을 쥔 여불위를 더 이상 용납하지 않았습니다. 결국 스캔들에 휘말려 승상에서 쫓겨난 여불위는 진시황이 보낸 차가운 편지 한 통을 받습니다. 그대가 진나라에 무슨 공이 있어 이토록 많은 봉읍을 누리는가. 가족을 이끌고 변방 촉 땅으로 떠나라. 모든 것을 잃고 죽음의 위협을 직감한 여불위는 결국 스스로 독주를 마시고 생을 마감합니다. 왕을 사서 제국을 설계한 최고의 상인은, 자신이 키워 낸 황제의 손에 버림받았습니다.",
+   "en_lines": [
+    "Second: Lü Buwei, the master merchant who saw the Qin throne itself as the ultimate investment.",
+    "In the state of Zhao, he spotted Zichu — a forgotten, impoverished Qin prince held hostage.",
+    "'A rare treasure worth hoarding,' Lü Buwei whispered: Qihua Keju.",
+    "He asked his father: 'Farming returns tenfold, jewels a hundredfold — what is the return on installing a king?' 'Countless.'",
+    "Staking his entire fortune, Lü Buwei bribed the Qin court until Zichu was adopted as heir and miraculously crowned king.",
+    "The merchant became Chancellor, and Zichu's young son grew up to become Qin Shi Huang, the First Emperor.",
+    "Yet every political investment carries a fatal expiry date.",
+    "Once grown, Qin Shi Huang refused to share power with his former mentor.",
+    "Stripped of office and banished to the remote frontier, Lü Buwei drank poison and ended his own life.",
+    "The merchant who bought an empire was discarded by the emperor he created."
+   ],
+   "shots": [
+    {
+     "type": "flow",
+     "src": "flow_clips/04.mp4",
+     "w": 1.6,
+     "note": "Candlelit merchant gold & silk chamber"
+    },
+    {
+     "type": "img",
+     "src": "scenes/02_lubuwei.png",
+     "w": 1.1,
+     "zoom_in": false,
+     "note": "기화가거 card"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/01.mp4",
+     "w": 1.2,
+     "note": "Imperial palace"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/04.mp4",
+     "w": 1.4,
+     "note": "Secret negotiation"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/07.mp4",
+     "w": 1.1,
+     "note": "Shadowy palace fall"
+    }
+   ]
+  },
+  {
+   "id": "ch03_zhaogao",
+   "title": "05:30 3. 조고 — 사슴을 말이라 우긴 환관 (지록위마)",
+   "ko": "세 번째 남자, 진 제국의 심장을 안에서부터 썩게 만든 환관 조고입니다. 기원전 210년, 순행 중이던 진시황이 갑작스럽게 병으로 숨을 거둡니다. 진시황은 원래 어질고 유능한 장남 부소에게 황위를 물려주라는 유서를 남겼습니다. 하지만 권력욕에 눈이 먼 조고는 승상 이사를 협박해 황제의 유서를 조작합니다. 장남 부소에게는 자결하라는 가짜 명령을 보내 죽이고, 대신 어리고 무능한 막내아들 호해를 2세 황제로 세웠습니다. 곧이어 자신과 손잡았던 승상 이사마저 반역 누명을 씌워 처형한 조고는 이제 제국 최고의 실권자가 됩니다. 그리고 기원전 207년, 역사상 가장 소름 돋는 권력 테스트를 벌입니다. 조고는 수많은 신하들이 모인 조정 한복판에 사슴 한 마리를 끌고 와 2세 황제에게 바치며 말했습니다. 폐하, 천하의 명마를 바치옵니다. 황제가 어이없어 웃으며 대답했습니다. 승상, 농담이 지나치오. 사슴을 보고 말이라니. 그러자 조고는 싸늘한 눈빛으로 좌우의 대신들을 천천히 둘러보았습니다. 조정 안에는 숨 막히는 침묵이 흘렀습니다. 조고의 보복이 두려웠던 신하들은 고개를 숙여 입을 다물거나, 떨리는 목소리로 말했습니다. 분명 훌륭한 말이옵니다. 반면 눈앞의 진실을 그대로 말하며 사슴입니다라고 답한 정직한 신하들은, 그날 이후 조고에 의해 하나도 빠짐없이 모조리 숙청당했습니다. 지록위마. 권력이 진실을 꺾고, 아첨꾼만 살아남은 조정에서 황제는 바깥에서 반란군이 수도 코앞까지 쳐들어온 사실조차 보고받지 못했습니다. 진실이 사라진 제국은 이미 그날 사망 선고를 받은 것이나 다름없었습니다.",
+   "en_lines": [
+    "Third: Zhao Gao, the eunuch who rotted the Qin Empire from its very core.",
+    "When Qin Shi Huang died suddenly on tour in 210 BC, Zhao Gao forged the imperial will.",
+    "He drove the capable eldest son Fusu to suicide and crowned the weak youngest son Huhai as Second Emperor.",
+    "After purging his own co-conspirator, Chancellor Li Si, Zhao Gao staged history's most chilling loyalty test in 207 BC.",
+    "He led a live spotted deer into the throne hall and presented it to the emperor: 'Your Majesty, a magnificent horse.'",
+    "The emperor laughed: 'Chancellor, surely you jest — that is a deer.'",
+    "Zhao Gao slowly scanned the silent rows of ministers.",
+    "Terrified of his wrath, most bowed in silence or stammered: 'Indeed, it is a fine horse.'",
+    "Every honest official who called it a deer was systematically arrested and executed.",
+    "The moment power crushed truth, the empire's eyes and ears went blind — and its collapse was sealed."
+   ],
+   "shots": [
+    {
+     "type": "flow",
+     "src": "flow_clips/01.mp4",
+     "w": 1.0,
+     "note": "Death of First Emperor"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/06.mp4",
+     "w": 1.7,
+     "note": "Eunuch leading deer before emperor"
+    },
+    {
+     "type": "img",
+     "src": "scenes/03_zhaogao.jpg",
+     "w": 1.2,
+     "zoom_in": true,
+     "note": "Golden deer hero still"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/07.mp4",
+     "w": 1.5,
+     "note": "Guards arresting honest ministers"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/06.mp4",
+     "w": 1.1,
+     "note": "Court silence"
+    }
+   ]
+  },
+  {
+   "id": "ch04_chensheng",
+   "title": "07:35 4. 진승 — 제국을 끝낸 농부의 한 마디",
+   "ko": "그리고 네 번째 남자, 최강의 제국에 마지막 불씨를 던진 이름 없는 농부 진승입니다. 기원전 209년 여름, 변방 수비대로 끌려가던 농부 900명이 대택향이라는 곳에서 쏟아지는 폭우를 만납니다. 길은 완전히 끊겼고, 정해진 날짜까지 도착하는 것은 물리적으로 불가능했습니다. 진승이 동료 오광에게 묻습니다. 지금 도망치면 어떻게 되지? 사형이다. 그럼 기한에 늦어 도착하면 어떻게 되지? 진나라 법대로라면 이유 불문 전원 사형이다. 상앙이 만들고 진시황이 밀어붙인 가혹한 법이, 900명의 죄 없는 농부에게 도망칠 구멍을 단 하나도 남기지 않은 것입니다. 어차피 죽을 목숨이라면, 차라리 큰일을 벌이고 죽자. 진승은 빗속에 떨고 있는 900명 앞에 올라서서, 중국 역사상 가장 뜨거운 외침을 터뜨립니다. 왕후장상의 씨가 따로 있단 말인가! 그 한 마디가 15년 동안 억눌려 있던 백성들의 분노에 불을 붙였습니다. 쇠스랑과 대나무 창을 든 농민들의 반란은 불과 몇 달 만에 들불처럼 천하로 번져 나갔습니다. 진승의 난 자체는 6개월 만에 진압되었지만, 그가 열어젖힌 반란의 물결 속에서 항우와 유방이 일어났고, 불과 3년 뒤인 기원전 206년, 만 세대를 꿈꾸던 진 제국은 완전히 멸망했습니다.",
+   "en_lines": [
+    "Fourth: Chen Sheng, the unnamed farmer who threw the final spark onto a powder-keg empire.",
+    "In the summer of 209 BC, 900 conscripted peasants were trapped by torrential rain on their march to the frontier.",
+    "Under Qin's unforgiving Legalist code, desertion meant death — and arriving late, even due to floods, also meant execution for all.",
+    "Facing certain death either way, Chen Sheng climbed onto a wet boulder and shouted the cry that shook Chinese history:",
+    "'Are kings, nobles, generals, and ministers born of a different seed?!'",
+    "Armed with hoes and bamboo spears, their uprising ignited 15 years of pent-up fury across the land.",
+    "Though Chen Sheng's own rebellion lasted only six months, it unleashed Xiang Yu and Liu Bang — ending the Qin Empire forever in 206 BC."
+   ],
+   "shots": [
+    {
+     "type": "flow",
+     "src": "flow_clips/08.mp4",
+     "w": 1.5,
+     "note": "Peasants trapped in torrential rain"
+    },
+    {
+     "type": "img",
+     "src": "scenes/04_chensheng.png",
+     "w": 1.1,
+     "zoom_in": true,
+     "note": "왕후장상 card"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/09.mp4",
+     "w": 1.6,
+     "note": "Peasant leader shouting on boulder"
+    },
+    {
+     "type": "flow",
+     "src": "flow_clips/10.mp4",
+     "w": 1.3,
+     "note": "Empire in flames"
+    }
+   ]
+  },
+  {
+   "id": "ch05_outro",
+   "title": "09:10 사마천이 본 제국 멸망의 법칙",
+   "ko": "돌이켜 보면 진 제국의 흥망은 하나의 완벽한 아이러니입니다. 상앙이 만든 냉혹한 법이 제국을 세웠지만, 바로 그 가혹함이 진승의 반란을 불러왔습니다. 여불위가 돈으로 사들인 왕좌는, 조고가 사슴을 말이라 부른 순간 스스로 진실을 잃고 무너졌습니다. 사마천은 2천 년 전 우리에게 조용히 묻습니다. 법이 사람을 지키지 못하고, 권력이 진실을 덮을 때, 어떤 거대한 제국도 15년을 버티지 못한다고. 오늘 네 명의 남자 중 가장 인상 깊었던 인물은 누구였나요? 댓글로 알려 주세요. 다음 편에서는 진 제국이 남긴 폐허 위에서 20만 대군을 단 하루 만에 무너뜨린 천재 장군, 한신의 이야기를 이어갑니다. 구독과 좋아요로 다음 사기 파일을 함께해 주세요.",
+   "en_lines": [
+    "Looking back, the rise and fall of Qin is a haunting irony.",
+    "Shang Yang's unforgiving law built the empire — and that very cruelty provoked Chen Sheng's revolt.",
+    "The throne Lü Buwei bought collapsed the instant Zhao Gao forced the court to call a deer a horse.",
+    "Two thousand years ago, Sima Qian left a timeless warning: when law crushes humanity and power silences truth, no empire endures.",
+    "Which of these four men left the strongest impression on you? Tell us in the comments.",
+    "Next episode: Han Xin, the military genius who rose from these ruins. Subscribe to Shiji Files for more."
+   ],
+   "shots": [
+    {
+     "type": "flow",
+     "src": "flow_clips/10.mp4",
+     "w": 1.3,
+     "note": "Burning palace embers"
+    },
+    {
+     "type": "img",
+     "src": "scenes/05_outro.png",
+     "w": 1.3,
+     "zoom_in": true
+    }
+   ]
+  }
+ ]
+}

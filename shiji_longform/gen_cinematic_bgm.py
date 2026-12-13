@@ -3,7 +3,6 @@ import struct
 import wave
 from pathlib import Path
 
-BASE = Path("/Users/leeseungjun/coding/모션그래픽실습/shiji-longform")
 SR = 44100
 
 
@@ -133,5 +132,6 @@ def synth_loop(out_wav: Path, bpm: float, root_hz: float, mode: str = "war"):
 
 
 if __name__ == "__main__":
-    synth_loop(BASE / "ep01-hanshin" / "bgm_epic.wav", bpm=96.0, root_hz=146.83, mode="war")     # D minor war drums + guzheng
-    synth_loop(BASE / "ep02-qin-fall" / "bgm_epic.wav", bpm=84.0, root_hz=130.81, mode="empire") # C minor brooding imperial
+    # 편마다의 설정은 episode.json 의 bgm 에 있다: python shiji_longform/longform.py bgm <ep_dir>
+    import sys
+    sys.exit("이 파일은 직접 실행하지 않습니다. python shiji_longform/longform.py bgm <편 폴더>")
