@@ -1452,7 +1452,10 @@ def sanitize_pinned_comment(comment_text: str, default_cta: str = "가장 좋았
 
     # 2. 문장 종결 부호 검사: 마침표, 느낌표, 물음표, 물결, 이모지, 괄호, 한글 종결어미 등
     valid_endings = ('.', '!', '?', '~', '🌙', '✨', '❤️', '💬', '👇', '🎵', ')', '요', '다', '죠', '네', '음')
-    if not text.endswith(valid_endings):
+    if re.search(r"https?://\S+$", text):
+        # 링크로 끝나면 문장을 자르지 않는다 — 링크 안의 '?'(예: ?t=90)를 문장 끝으로 보고 잘라 버렸다
+        text = text + f" {default_cta}"
+    elif not text.endswith(valid_endings):
         # 마지막 불완전한 단어/마디가 있다면 잘라내고 온전한 문장들만 남김
         sentences = re.split(r'([.!?~🌙\n])', text)
         clean_parts = []
@@ -1753,10 +1756,47 @@ def build_luna_shorts_metadata(track_data, base_meta):
     return {"youtube_title": yt_title, "youtube_description": desc, "youtube_tags": tags, "pinned_comment": pinned}
 
 
-def _fill_shorts_placeholders(text, longform_video_id, playlist_id=None):
-    longform_url = f"https://youtu.be/{longform_video_id}"
+def compilation_link(track_id, compilations_dir=None, now=None):
+    """그 곡이 들어간, 이미 공개된 컴필레이션의 곡 시작 지점 링크. 없으면 None.
+
+    2026-11-14 컴필레이션 중심으로 바꾼 뒤 새 곡은 롱폼을 따로 올리지 않는다. 쇼츠 '풀버전' 링크는
+    이 곡이 실린 컴필레이션의 그 곡 시작 시각으로 보낸다. 여러 편이면 가장 최근에 공개된 것.
+    """
+    from datetime import datetime, timezone
+    base = compilations_dir or os.path.join(DATA_DIR, "luna_compilations")
+    now = now or datetime.now(timezone.utc)
+    best = None
+    for meta_path in glob.glob(os.path.join(base, "*", "youtube_metadata.json")):
+        folder = os.path.dirname(meta_path)
+        try:
+            with open(os.path.join(folder, "upload_result.json"), encoding="utf-8") as f:
+                up = json.load(f)
+            with open(meta_path, encoding="utf-8") as f:
+                meta = json.load(f)
+            when = datetime.fromisoformat(str(up.get("publish_at") or "").replace("Z", "+00:00"))
+        except (OSError, ValueError, TypeError):
+            continue
+        if not up.get("video_id") or when.tzinfo is None or when > now:
+            continue
+        for row in meta.get("tracks") or []:
+            if row.get("track_id") == track_id:
+                if best is None or when > best[0]:
+                    best = (when, up["video_id"], int(float(row.get("start_seconds") or 0)))
+                break
+    if best is None:
+        return None
+    return f"https://youtu.be/{best[1]}?t={best[2]}" if best[2] else f"https://youtu.be/{best[1]}"
+
+
+def _fill_shorts_placeholders(text, longform_video_id, playlist_id=None, fallback_url=None):
+    """롱폼 링크 자리를 채운다. 롱폼이 없으면 fallback_url(컴필레이션 링크), 그것도 없으면 그 줄을 뺀다.
+    (예전에는 롱폼이 없을 때 https://youtu.be/None 이 들어갔다)"""
+    longform_url = f"https://youtu.be/{longform_video_id}" if longform_video_id else (fallback_url or "")
     playlist_url = f"https://www.youtube.com/playlist?list={playlist_id}" if playlist_id else ""
-    out = (text or "").replace(LONGFORM_URL_PLACEHOLDER, longform_url)
+    out = text or ""
+    if not longform_url:
+        out = "\n".join(line for line in out.split("\n") if LONGFORM_URL_PLACEHOLDER not in line)
+    out = out.replace(LONGFORM_URL_PLACEHOLDER, longform_url)
     out = out.replace(PLAYLIST_URL_PLACEHOLDER, (f"· 재생목록 👉 {playlist_url}" if playlist_url else ""))
     return re.sub(r"[ \t]{2,}", " ", out).strip()
 
@@ -2377,8 +2417,9 @@ def upload_luna_to_youtube(track_id, privacy_status="public", progress_cb=None, 
     }
 
 
-def _upload_luna_shorts(track, longform_meta, longform_video_id, privacy_status, publish_at, playlist_id, step):
-    """하이라이트 숏폼 업로드. 롱폼 링크 치환, 공개 시각은 롱폼 +10분 (롱폼보다 먼저 공개되지 않도록)."""
+def _upload_luna_shorts(track, longform_meta, longform_video_id, privacy_status, publish_at, playlist_id, step, shift_minutes=10):
+    """하이라이트 숏폼 업로드. 롱폼 링크 치환, 공개 시각은 롱폼 +shift_minutes분 (롱폼보다 먼저 공개되지 않도록).
+    롱폼이 없으면 그 곡이 실린 공개 컴필레이션의 곡 시작 지점으로 링크한다."""
     track_id = track.get("track_id")
     shorts = dict(track.get("shorts") or {})
     video_path = shorts.get("video_file") or os.path.join(LUNA_DIR, track_id, "video_shorts.mp4")
@@ -2395,9 +2436,10 @@ def _upload_luna_shorts(track, longform_meta, longform_video_id, privacy_status,
         raise FileNotFoundError("숏폼 영상이 없습니다. 먼저 [하이라이트 추출] → [9:16 렌더]를 실행해주세요.")
 
     sm = longform_meta.get("shorts") or build_luna_shorts_metadata(track, longform_meta)
-    desc = _fill_shorts_placeholders(sm["youtube_description"], longform_video_id, playlist_id)
-    pinned = sanitize_pinned_comment(_fill_shorts_placeholders(sm["pinned_comment"], longform_video_id, playlist_id))
-    shorts_publish_at = _shift_publish_at(publish_at, minutes=10)
+    link = None if longform_video_id else compilation_link(track_id)
+    desc = _fill_shorts_placeholders(sm["youtube_description"], longform_video_id, playlist_id, link)
+    pinned = sanitize_pinned_comment(_fill_shorts_placeholders(sm["pinned_comment"], longform_video_id, playlist_id, link))
+    shorts_publish_at = _shift_publish_at(publish_at, minutes=shift_minutes) if shift_minutes else (publish_at or None)
 
     step(92, f"하이라이트 숏폼 업로드 중: '{sm['youtube_title']}'...")
     res = uploader.upload_video(
@@ -2417,6 +2459,7 @@ def _upload_luna_shorts(track, longform_meta, longform_video_id, privacy_status,
         "video_id": res.get("video_id"), "url": res.get("url"),
         "uploaded_at": time.time(), "publish_at": res.get("publish_at"),
         "comment_posted": res.get("comment_posted", False), "longform_video_id": longform_video_id,
+        "link_url": link,
     }
     shorts.pop("upload_error", None)
     track["shorts"] = shorts
@@ -2440,7 +2483,7 @@ def _pending_comment_jobs(track):
         sm = meta.get("shorts") or {}
         if sm.get("pinned_comment"):
             longform_vid = shorts_yt.get("longform_video_id") or vid
-            text = _fill_shorts_placeholders(sm["pinned_comment"], longform_vid, track.get("playlist_id"))
+            text = _fill_shorts_placeholders(sm["pinned_comment"], longform_vid, track.get("playlist_id"), shorts_yt.get("link_url"))
             jobs.append(("shorts", svid, sanitize_pinned_comment(text)))
     return jobs
 
@@ -2530,6 +2573,7 @@ def upload_luna_shorts_standalone(track_id, privacy_status="public", progress_cb
         publish_at=publish_at,
         playlist_id=playlist_id,
         step=step,
+        shift_minutes=0,  # 단독 업로드는 롱폼과 함께 올리지 않으므로 정한 시각 그대로 예약한다
     )
     step(100, f"숏폼 업로드 완료! ({res.get('url')})")
     return res
