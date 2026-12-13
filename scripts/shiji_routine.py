@@ -28,6 +28,9 @@ COMFY_DIR = os.path.expanduser("~/ComfyUI-Installs/LeeSeungJUN/ComfyUI")
 COMFY_PATHS = os.path.expanduser(
     "~/Library/Application Support/Comfy Desktop/instance-model-paths/inst-1792756541591.yaml")
 BUILD_TIMEOUT_S = 40 * 60
+# 'assets'·'rendering' 은 보통 빌드 중이라 건너뛴다. 이보다 오래 그 상태로 바뀌지 않았으면 멈춘 빌드로 보고 다시 고른다.
+# (2026-12-06 Sun Bin 편이 'assets' 에 멈춘 뒤 일요일마다 빠졌다) 서버도 같은 기준(SHORTS_BUILD_STALE_S)으로 다시 빌드를 허락한다.
+STUCK_BUILD_S = 2 * 60 * 60
 LOG = os.path.join(ROOT, "logs", "shiji_routine.log")
 OUT = os.path.join(ROOT, "output", "shiji_channel_analysis")
 
@@ -178,11 +181,16 @@ def start_comfy():
     raise RuntimeError("ComfyUI 가 4분 안에 뜨지 않음")
 
 
-def unrendered_jobs(jobs: list) -> list:
+def _stuck(j: dict, now: float) -> bool:
+    return now - float(j.get("updated_at") or 0) > STUCK_BUILD_S
+
+
+def unrendered_jobs(jobs: list, now: float = None) -> list:
+    now = time.time() if now is None else now
     return [j for j in jobs
             if not ((j.get("publish") or {}).get("youtube") or {}).get("video_id")
             and not (j.get("render") or {}).get("file")
-            and j.get("status") not in ("assets", "rendering")]
+            and (j.get("status") not in ("assets", "rendering") or _stuck(j, now))]
 
 
 def build_one(sid: str, voice_id: str) -> dict:

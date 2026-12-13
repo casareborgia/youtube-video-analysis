@@ -180,6 +180,79 @@ class EdgeNoAudioRetryTests(unittest.TestCase):
         self.assertEqual(_FlakyCommunicate.calls, 1)
 
 
+_DEFAULT_TIMEOUT = tts_service.EDGE_ATTEMPT_TIMEOUT_S   # 시험이 바꾸기 전의 실제 값
+
+
+class _HangingCommunicate:
+    """edge_tts.Communicate 대역. 처음 hang_times 번은 연결만 열고 아무것도 보내지 않는다(끝없이 기다림)."""
+
+    calls = 0
+    hang_times = 0
+
+    def __init__(self, text, voice=None, rate=None, pitch=None, boundary=None):
+        self.text = text
+
+    async def _attempt(self):
+        cls = type(self)
+        cls.calls += 1
+        if cls.calls <= cls.hang_times:
+            await asyncio.sleep(3600)
+
+    async def save(self, path):
+        with open(path, "wb") as f:
+            f.write(b"")
+        await self._attempt()
+        with open(path, "wb") as f:
+            f.write(b"mp3")
+
+    async def stream(self):
+        await self._attempt()
+        yield {"type": "WordBoundary", "offset": 1_000_000, "duration": 3_000_000, "text": "hello"}
+        yield {"type": "audio", "data": b"mp3"}
+
+
+class EdgeHangTimeoutTests(unittest.TestCase):
+    """2026-12-06 Sun Bin 편: Edge 가 아무것도 보내지 않아 빌드가 끝나지 않았다. 한 번 시도에 시간 제한을 둔다."""
+
+    def setUp(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        self.out = os.path.join(d, "n.mp3")
+        _HangingCommunicate.calls = 0
+        _HangingCommunicate.hang_times = 0
+        for name, val in (("Communicate", _HangingCommunicate),):
+            p = patch.object(tts_service.edge_tts, name, val)
+            p.start()
+            self.addCleanup(p.stop)
+        for name, val in (("EDGE_RETRY_DELAYS", (0, 0)), ("EDGE_ATTEMPT_TIMEOUT_S", 0.05)):
+            p = patch.object(tts_service, name, val)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def test_hanging_attempt_times_out_and_retries(self):
+        _HangingCommunicate.hang_times = 1
+        res = asyncio.run(tts_service.TTSService.synthesize_edge_tts_single(
+            "hello there", output_file=self.out, with_word_boundaries=True))
+        self.assertEqual(_HangingCommunicate.calls, 2)
+        self.assertEqual(res["file"], self.out)
+
+    def test_plain_path_hang_leaves_no_empty_file_and_retries(self):
+        _HangingCommunicate.hang_times = 1
+        self.assertEqual(asyncio.run(tts_service.TTSService.synthesize_edge_tts_single(
+            "hello there", output_file=self.out)), self.out)
+        self.assertGreater(os.path.getsize(self.out), 0)
+
+    def test_gives_up_with_timeout_when_it_never_answers(self):
+        _HangingCommunicate.hang_times = 99
+        with self.assertRaises(asyncio.TimeoutError):
+            asyncio.run(tts_service.TTSService.synthesize_edge_tts_single("hello there", output_file=self.out))
+        self.assertEqual(_HangingCommunicate.calls, 3)
+        self.assertFalse(os.path.exists(self.out))
+
+    def test_default_timeout_is_set(self):
+        self.assertGreater(_DEFAULT_TIMEOUT, 10)
+
+
 class BatchEdgeTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
