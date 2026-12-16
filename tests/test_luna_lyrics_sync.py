@@ -443,3 +443,43 @@ class EngineCreditTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SongLengthTests(unittest.TestCase):
+    """2026-12-17 롱폼용 기본 곡 길이 3분 → 5분."""
+
+    def _prompt(self, vocal_mode, **kw):
+        captured = {}
+
+        def fake_llm(messages, **k):
+            captured["prompt"] = messages[-1]["content"]
+            return _llm_concept()
+
+        with patch.object(luna_engine.llm_client, "call_llm_json", side_effect=fake_llm):
+            luna_engine.generate_music_concept(genre="piano", mood="rainy", leo_brief=LEO_BRIEF, vocal_mode=vocal_mode, **kw)
+        return captured["prompt"]
+
+    def test_default_is_five_minutes(self):
+        self.assertEqual(luna_engine.LUNA_SONG_SECONDS, 300)
+        import inspect
+        self.assertEqual(inspect.signature(luna_engine.generate_luna_audio).parameters["duration_seconds"].default, 300)
+
+    def test_concept_prompt_uses_five_minutes_by_default(self):
+        for mode in ("lyrics", "instrumental", "auto"):
+            p = self._prompt(mode)
+            self.assertIn("5분 완곡", p, mode)
+            self.assertNotIn("3분", p, mode)
+            self.assertNotIn("approx 3 minutes", p, mode)
+
+    def test_vocal_prompt_allows_interlude_for_long_songs(self):
+        self.assertIn("[Interlude]", self._prompt("lyrics"))
+        self.assertNotIn("[Interlude]", self._prompt("lyrics", duration_seconds=180))
+
+    def test_concept_prompt_follows_requested_length(self):
+        p = self._prompt("instrumental", duration_seconds=180)
+        self.assertIn("approx 3 minutes", p)
+        self.assertNotIn("5분", p)
+
+    def test_length_words(self):
+        self.assertEqual(luna_engine._song_length_words(300), ("5분", "approx 5 minutes", 5))
+        self.assertEqual(luna_engine._song_length_words(None)[2], 5)

@@ -292,11 +292,27 @@ def normalize_leo_brief(leo_brief) -> Optional[dict]:
 
 # ── 1. 음악 콘셉트 및 프롬프트 동적 AI 기획 ─────────────────────────────
 
-def generate_music_concept(genre="lofi", mood="dawn", custom_topic="", leo_brief=None, vocal_mode="auto"):
+# 루나 곡 기본 길이(초). 2026-12-17 Lyria 4 전환과 함께 3분 → 5분 (컴필레이션 롱폼용). Lyria 4 범위는 약 45초~5분.
+LUNA_SONG_SECONDS = int(os.environ.get("LUNA_SONG_SECONDS", "300"))
+
+
+def _song_length_words(duration_seconds):
+    """기획 프롬프트에 넣을 길이 표현. 300 -> ('5분', 'approx 5 minutes', 5)."""
+    total = int(duration_seconds or LUNA_SONG_SECONDS)
+    m = max(1, int(round(total / 60)))
+    return f"{m}분", f"approx {m} minutes", m
+
+
+def generate_music_concept(genre="lofi", mood="dawn", custom_topic="", leo_brief=None, vocal_mode="auto",
+                           duration_seconds=None):
     """
     LLM(Gemini 3.6 Flash)을 활용하여 장르별 독립 스펙과 레오의 트렌드 브리프를 결합,
     하드코딩 닻내림 없는 독창적인 곡 제목, 감성 서사, 가사(Lyrics, 필요시), Lyria 3 작곡 프롬프트, 앨범아트 프롬프트를 생성합니다.
     """
+    len_ko, len_en, len_min = _song_length_words(duration_seconds)
+    # 4분 이상이면 8섹션 가사만으로는 길이가 모자라 모델이 같은 후렴을 늘이거나 일찍 끝내므로 간주 구간을 허용한다
+    long_form_note = (f" ({len_ko} 길이를 채우도록 [Interlude] 또는 [Instrumental Break] 구간을 1~2개 넣을 것)"
+                      if len_min >= 4 else "")
     genre_key = ensure_allowed_genre(genre)  # 보관 장르가 조용히 lofi 로 바뀌거나 그대로 만들어지지 않도록
     genre_spec = GENRE_SPECS[genre_key]
     genre_info = next((g for g in GENRE_PRESETS if g["id"] == genre_key), GENRE_PRESETS[0])
@@ -379,11 +395,11 @@ def generate_music_concept(genre="lofi", mood="dawn", custom_topic="", leo_brief
    - 보컬 스타일 설명(vocal_style): {genre_spec['name']}의 감성과 {target_lang_name} 가창에 어울리는 매력적인 톤 서술.
 2. 가사 작성(lyrics):
    - 곡의 서사(story), 감성 무드({mood_info['name']}), 그리고 트렌드 테마에 깊이 공감할 수 있는 웰메이드 감성 노랫말.
-   - 3분 완곡(Full-length)을 위한 완성도 높은 악곡 구조: [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Chorus], [Bridge], [Final Chorus], [Outro] 구조로 작성할 것. (감정의 고조를 이끄는 [Bridge]와 자연스럽게 여운을 남기는 [Outro] 필수 포함)
+   - {len_ko} 완곡(Full-length)을 위한 완성도 높은 악곡 구조: [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Chorus], [Bridge], [Final Chorus], [Outro] 구조로 작성할 것. (감정의 고조를 이끄는 [Bridge]와 자연스럽게 여운을 남기는 [Outro] 필수 포함){long_form_note}
 3. Lyria 3 작곡 프롬프트(lyria_prompt):
    - 반드시 '영문(English)'으로 작성.
    - 고정된 템플릿 복사를 절대 금지하며, {genre_spec['bpm_range']} 범위 내에서 곡의 무드에 맞는 구체적 BPM(예: 74 BPM, 108 BPM 등)을 지정할 것.
-   - 3분 완곡 편성 지침: 'approx 3 minutes full-length arrangement, complete narrative song structure with emotional bridge and gentle fading outro'를 포함하여 곡이 중간에 끊기거나 도입부로 루프되지 않고 자연스러운 완곡으로 완결되도록 할 것.
+   - {len_ko} 완곡 편성 지침: '{len_en} full-length arrangement, complete narrative song structure with emotional bridge and gentle fading outro'를 포함하여 곡이 중간에 끊기거나 도입부로 루프되지 않고 자연스러운 완곡으로 완결되도록 할 것.
    - 트렌드 브리프의 핵심 정서와 어울리는 독창적인 리드 악기 및 사운드 질감을 생생하게 묘사할 것.
    - 보컬 지침: 반드시 '{lang_lyria_hint}'를 포함하여 텍스트 가사와 실제 음원의 보컬 언어가 100% 일치하도록 작성할 것.
    - 'No vocals', 'instrumental only' 같은 무보컬 지시어를 '절대' 포함하지 말 것!"""
@@ -396,7 +412,7 @@ def generate_music_concept(genre="lofi", mood="dawn", custom_topic="", leo_brief
   "vocal_language": "{target_lang}",
   "has_lyrics": true,
   "vocal_style": "{target_lang_name} 감성 보컬 스타일 설명",
-  "lyria_prompt": "영문 Lyria 작곡 프롬프트 (구체적 BPM, 3분 완곡 구조, 독창적 리드 악기, '{lang_lyria_hint}' 포함)",
+  "lyria_prompt": "영문 Lyria 작곡 프롬프트 (구체적 BPM, {len_ko} 완곡 구조, 독창적 리드 악기, '{lang_lyria_hint}' 포함)",
   "visual_prompt": "영문 앨범 커버 프롬프트 (16:9 와이드, 시네마틱 감성)",
   "tags": ["태그1", "태그2", "태그3", "태그4", "태그5", "태그6", "태그7", "태그8"],
   "lyrics": "[Verse 1]\\n가사 1절...\\n\\n[Pre-Chorus]\\n빌드업...\\n\\n[Chorus]\\n후렴구...\\n\\n[Verse 2]\\n가사 2절...\\n\\n[Chorus]\\n후렴구...\\n\\n[Bridge]\\n브릿지 감정 고조...\\n\\n[Final Chorus]\\n마지막 후렴...\\n\\n[Outro]\\n아웃트로 여운..."
@@ -405,7 +421,7 @@ def generate_music_concept(genre="lofi", mood="dawn", custom_topic="", leo_brief
         vocal_prompt_section = f"""[연주곡 요구사항 (순수 인스트루멘털 BGM)]
 1. 순수 연주곡(Instrumental):
    - 보컬이 전혀 없는 깊은 집중/수면/휴식용 배경음악입니다.
-   - Lyria 3 작곡 프롬프트(lyria_prompt)에 반드시 'No vocals, purely instrumental, studio sound quality, rich analog warmth, approx 3 minutes full-length structure, evolving thematic progression, gentle natural outro fade-out'를 포함할 것.
+   - Lyria 3 작곡 프롬프트(lyria_prompt)에 반드시 'No vocals, purely instrumental, studio sound quality, rich analog warmth, {len_en} full-length structure, evolving thematic progression, gentle natural outro fade-out'를 포함할 것.
 2. 가사(lyrics) 및 보컬 스타일(vocal_style)은 생성하지 마세요 (null)."""
 
         json_schema_example = f"""{{
@@ -416,7 +432,7 @@ def generate_music_concept(genre="lofi", mood="dawn", custom_topic="", leo_brief
   "vocal_language": null,
   "has_lyrics": false,
   "vocal_style": null,
-  "lyria_prompt": "영문 Lyria 작곡 프롬프트 (구체적 BPM, 3분 완곡 악기 편성, 'No vocals, purely instrumental, gentle outro fade-out' 포함)",
+  "lyria_prompt": "영문 Lyria 작곡 프롬프트 (구체적 BPM, {len_ko} 완곡 악기 편성, 'No vocals, purely instrumental, gentle outro fade-out' 포함)",
   "visual_prompt": "영문 앨범 커버 프롬프트 (16:9 와이드, 시네마틱 감성)",
   "tags": ["태그1", "태그2", "태그3", "태그4", "태그5", "태그6", "태그7", "태그8"],
   "lyrics": null
@@ -427,12 +443,12 @@ def generate_music_concept(genre="lofi", mood="dawn", custom_topic="", leo_brief
 2. 보컬 곡(has_lyrics: true)으로 정했다면 (목표 언어: {target_lang_name}):
    {lang_instruction}
    - 보컬 스타일 설명(vocal_style): {vocal_style_hint or genre_spec['name'] + ' 감성에 어울리는 톤'}.
-   - 가사(lyrics): [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Chorus], [Bridge], [Final Chorus], [Outro] 구조의 3분 완곡 가사.
+   - 가사(lyrics): [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Chorus], [Bridge], [Final Chorus], [Outro] 구조의 {len_ko} 완곡 가사.{long_form_note}
    - Lyria 3 작곡 프롬프트(lyria_prompt)에 반드시 '{lang_lyria_hint}' 를 포함할 것.
 3. 순수 연주곡(has_lyrics: false)으로 정했다면:
    - lyrics, vocal_style, vocal_language 는 모두 null.
-   - Lyria 3 작곡 프롬프트에 반드시 'No vocals, purely instrumental, studio sound quality, rich analog warmth, approx 3 minutes full-length structure, gentle natural outro fade-out' 를 포함할 것.
-4. 어느 쪽이든 lyria_prompt 는 영문으로, {genre_spec['bpm_range']} 범위의 구체적 BPM 과 3분 완곡 구조 지침을 포함할 것."""
+   - Lyria 3 작곡 프롬프트에 반드시 'No vocals, purely instrumental, studio sound quality, rich analog warmth, {len_en} full-length structure, gentle natural outro fade-out' 를 포함할 것.
+4. 어느 쪽이든 lyria_prompt 는 영문으로, {genre_spec['bpm_range']} 범위의 구체적 BPM 과 {len_ko} 완곡 구조 지침을 포함할 것."""
 
         json_schema_example = f"""{{
   "title": "영문 제목 (한글 부제)",
@@ -442,7 +458,7 @@ def generate_music_concept(genre="lofi", mood="dawn", custom_topic="", leo_brief
   "vocal_language": "{target_lang} 또는 연주곡이면 null",
   "has_lyrics": "true 또는 false — 반드시 boolean 으로 명시",
   "vocal_style": "보컬 스타일 설명, 연주곡이면 null",
-  "lyria_prompt": "영문 Lyria 작곡 프롬프트 (구체적 BPM, 3분 완곡 구조, 보컬 곡이면 '{lang_lyria_hint}', 연주곡이면 'No vocals, purely instrumental' 포함)",
+  "lyria_prompt": "영문 Lyria 작곡 프롬프트 (구체적 BPM, {len_ko} 완곡 구조, 보컬 곡이면 '{lang_lyria_hint}', 연주곡이면 'No vocals, purely instrumental' 포함)",
   "visual_prompt": "영문 앨범 커버 프롬프트 (16:9 와이드, 시네마틱 감성)",
   "tags": ["태그1", "태그2", "태그3", "태그4", "태그5", "태그6", "태그7", "태그8"],
   "lyrics": "가사 전문, 연주곡이면 null"
@@ -489,7 +505,7 @@ def generate_music_concept(genre="lofi", mood="dawn", custom_topic="", leo_brief
 
     concept = None
     try:
-        # 3분 완곡 가사 8섹션 + 영문 프롬프트를 한 번에 돌려받으므로 4096 으로는 응답이 잘려 JSON 파싱이 실패하고
+        # 완곡 가사 8섹션 이상 + 영문 프롬프트를 한 번에 돌려받으므로 4096 으로는 응답이 잘려 JSON 파싱이 실패하고
         # (Gemini 는 thinking 토큰도 max_output_tokens 에 포함) 브리프와 무관한 폴백 콘셉트가 조용히 쓰이는 사고가 있었다.
         parsed, raw = llm_client.call_llm_json(messages, max_tokens=8192, temperature=0.75)
         if isinstance(parsed, dict) and parsed.get("title"):
@@ -633,10 +649,10 @@ def generate_music_concept(genre="lofi", mood="dawn", custom_topic="", leo_brief
                 # 연주곡 확정: 보컬 힌트 제거 + 무보컬 지시 보장
                 lp = _sanitize_instrumental_lyria_prompt(lp)
 
-            # 3. 3분 완곡 및 자연스러운 아웃트로(Fade-out) 종결 지침 보강
+            # 3. 목표 길이 완곡 및 자연스러운 아웃트로(Fade-out) 종결 지침 보강
             lp_lower = lp.lower()
             if "outro" not in lp_lower and "fade" not in lp_lower:
-                lp = f"{lp.rstrip('.')}, full 3-minute complete arrangement, natural ending with gentle outro fade-out"
+                lp = f"{lp.rstrip('.')}, full {len_min}-minute complete arrangement, natural ending with gentle outro fade-out"
 
             concept["lyria_prompt"] = lp
 
@@ -692,11 +708,11 @@ def _ensure_audio_duration(audio_path: str, target_seconds: int = 180) -> float:
     actual_dur = producer.audio_duration(audio_path)
     target_seconds = int(target_seconds or 180)
 
-    # 극단적으로 짧은 단편 클립(예: 30초 클립 프리뷰 모델)인 경우에만 3분 완곡 루프 확장 적용
+    # 극단적으로 짧은 단편 클립(예: 30초 클립 프리뷰 모델)인 경우에만 목표 길이 루프 확장 적용
     # 60초 이상의 정상 완곡은 아웃트로 후 도입부 재재생 방지를 위해 원곡 길이 그대로 유지
     CLIP_LOOP_THRESHOLD = 60.0
     if actual_dur and actual_dur < CLIP_LOOP_THRESHOLD:
-        print(f"[LunaEngine] 수신된 음원 길이({actual_dur:.1f}초)가 단편 클립 기준({CLIP_LOOP_THRESHOLD}초) 미만이므로 3분 완곡 심리스 루프로 확장합니다.")
+        print(f"[LunaEngine] 수신된 음원 길이({actual_dur:.1f}초)가 단편 클립 기준({CLIP_LOOP_THRESHOLD}초) 미만이므로 목표 길이분 완곡 심리스 루프로 확장합니다.")
         temp_out = audio_path + ".extended.mp3"
         loops = max(int(target_seconds / actual_dur) + 2, 4)
         fade_out_st = max(target_seconds - 3, 1)
@@ -714,7 +730,7 @@ def _ensure_audio_duration(audio_path: str, target_seconds: int = 180) -> float:
         if res.returncode == 0 and os.path.exists(temp_out) and os.path.getsize(temp_out) > 1000:
             shutil.move(temp_out, audio_path)
             actual_dur = producer.audio_duration(audio_path)
-            print(f"[LunaEngine] 단편 클립 3분 완곡 확장 완료! 최종 길이: {actual_dur:.1f}초")
+            print(f"[LunaEngine] 단편 클립 목표 길이 확장 완료! 최종 길이: {actual_dur:.1f}초")
         elif os.path.exists(temp_out):
             os.remove(temp_out)
     else:
@@ -774,7 +790,7 @@ def build_lyria_input(track_data, duration_seconds=None) -> str:
     )
 
 
-def generate_luna_audio(track_data, duration_seconds=180, progress_cb=None, master_audio=True, mastering_prompt=""):
+def generate_luna_audio(track_data, duration_seconds=LUNA_SONG_SECONDS, progress_cb=None, master_audio=True, mastering_prompt=""):
     """
     Interactions API 로 Lyria 모델(LYRIA_MODELS 순서, 기본 Lyria 4)을 호출하여 완곡 음원을 생성합니다.
     (API 환경이 부재하거나 할당량 제한 시, 고음질 로컬 앰비언트/음악 신디사이저 엔진으로 안전하게 자동 생성)
@@ -843,7 +859,7 @@ def generate_luna_audio(track_data, duration_seconds=180, progress_cb=None, mast
         _generate_fallback_ambient_mp3(audio_path, duration_seconds)
         step(85, "풍성한 칠 사운드스케이프 완곡 렌더링 완료!")
 
-    # 3. 음원 길이 검증: 단편 클립(60초 미만)만 3분 루프 확장하고, 정상 완곡은 아웃트로 원형 온전히 보존
+    # 3. 음원 길이 검증: 단편 클립(60초 미만)만 목표 길이로 루프 확장하고, 정상 완곡은 아웃트로 원형 온전히 보존
     step(90, "완곡 음원 길이 및 아웃트로 완결성 검증 중...")
     actual_duration = _ensure_audio_duration(audio_path, duration_seconds)
 
@@ -1770,12 +1786,12 @@ def build_luna_shorts_metadata(track_data, base_meta):
     ]
     genre_tag = re.sub(r"[^0-9A-Za-z가-힣]", "", (track_data.get("genre") or "").split("/")[0]) or "Music"
     desc = "\n\n".join(
-        [f"🎧 3분 풀버전 👉 {LONGFORM_URL_PLACEHOLDER}"] + paragraphs[:2] + [f"#Shorts #루나의심야서재 #{genre_tag} #수면음악 #힐링음악 #SleepBGM"]
+        [f"🎧 풀버전 👉 {LONGFORM_URL_PLACEHOLDER}"] + paragraphs[:2] + [f"#Shorts #루나의심야서재 #{genre_tag} #수면음악 #힐링음악 #SleepBGM"]
     )
 
     tags = list(dict.fromkeys((base_meta.get("youtube_tags") or []) + ["Shorts", "YouTubeShorts"]))[:15]
     pinned = sanitize_pinned_comment(
-        f"🎧 3분 풀버전은 여기서 👉 {LONGFORM_URL_PLACEHOLDER} {PLAYLIST_URL_PLACEHOLDER}".strip()
+        f"🎧 풀버전은 여기서 👉 {LONGFORM_URL_PLACEHOLDER} {PLAYLIST_URL_PLACEHOLDER}".strip()
     )
     return {"youtube_title": yt_title, "youtube_description": desc, "youtube_tags": tags, "pinned_comment": pinned}
 
