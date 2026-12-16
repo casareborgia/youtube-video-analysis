@@ -200,7 +200,7 @@ def date_lock(root: Path, publish_date: str):
         f.close()
 
 
-def _decide(publish_date: str, root: Path, rng, candidates_fn, decisions_path, publish_time, choose_fn=None) -> Optional[Path]:
+def _decide(publish_date: str, root: Path, rng, candidates_fn, decisions_path, publish_time, choose_fn=None, scene_fn=None) -> Optional[Path]:
     """결정 단계. 한 공개일에 한 번만 뽑는다. 반환: decision.json 경로 (후보 없음이면 None).
 
     순서: decision.json(status=drawing, decision_id 미리 정함) → 결정 기록 → status=awaiting_build.
@@ -227,13 +227,16 @@ def _decide(publish_date: str, root: Path, rng, candidates_fn, decisions_path, p
             draw["source"] = SOURCE_UNIFORM
         entry = dict(draw["entry"])
         entry["publish_date"] = publish_date
+        scene = scene_fn(publish_date) if scene_fn else None
+        if scene:
+            entry["scene"] = scene
         out_dir = root / f"{publish_date}_{entry['theme']}"
         out_dir.mkdir(parents=True, exist_ok=False)
         (out_dir / "plan.json").write_text(json.dumps([entry], ensure_ascii=False, indent=2), encoding="utf-8")
         state = {"decision_id": luna_decisions.new_decision_id(), "publish_date": publish_date,
                  "publish_at": publish_at_iso(publish_date, publish_time), "theme": entry["theme"],
                  "probability": draw["probability"], "themes": draw["themes"], "status": STATUS_DRAWING,
-                 "source": draw["source"], "card": draw.get("card"), "purpose": draw.get("purpose"),
+                 "source": draw["source"], "card": draw.get("card"), "purpose": draw.get("purpose"), "scene": scene,
                  "candidates": candidates_summary(candidates)}
         found = out_dir / "decision.json"
         write_json(found, state)
@@ -251,12 +254,12 @@ def _decide(publish_date: str, root: Path, rng, candidates_fn, decisions_path, p
 
 
 def prepare(publish_date: str, *, root: Path = COMPILATIONS_DIR, render_video: bool = True,
-            rng: Optional[random.Random] = None, candidates_fn=run_candidates, builder=None, choose_fn=None,
+            rng: Optional[random.Random] = None, candidates_fn=run_candidates, builder=None, choose_fn=None, scene_fn=None,
             decisions_path: Optional[Path] = None, publish_time: str = PUBLISH_TIME) -> Dict[str, Any]:
     """결정(없으면 새로 뽑아 기록) → 렌더(안 됐으면) → 확정 요청. 반환: state (+ status)."""
     root = Path(root)
     with date_lock(root, publish_date):
-        found = _decide(publish_date, root, rng, candidates_fn, decisions_path, publish_time, choose_fn)
+        found = _decide(publish_date, root, rng, candidates_fn, decisions_path, publish_time, choose_fn, scene_fn)
         if found is None:
             return {"status": "no_candidates", "publish_date": publish_date}
         state = json.loads(found.read_text(encoding="utf-8"))
@@ -336,7 +339,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     else:
         publish_date = date.fromisoformat(args.publish_date).isoformat()
     try:
-        state = prepare(publish_date, render_video=not args.no_video, publish_time=args.publish_time, choose_fn=card_choice)
+        state = prepare(publish_date, render_video=not args.no_video, publish_time=args.publish_time, choose_fn=card_choice,
+                        scene_fn=lambda d: luna_planner.card_title_scene(d, datetime.now(KST).date()))
     except Exception as e:  # 알림을 띄우고 실패로 끝낸다 (결정 파일이 있으면 다음 실행이 이어서 렌더)
         if not args.quiet:
             notify(f"{publish_date} 준비 실패: {str(e)[:120]}")

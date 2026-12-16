@@ -270,6 +270,43 @@ def card_purposes(card: Dict[str, Any]) -> List[str]:
     return [str(t.get("value")) for t in top if t.get("value")]
 
 
+# 카드의 계절 → 제목 앞 장면 말 (고정 표, 남의 문장을 쓰지 않는다). 2026-12-17 W2.
+SEASON_PREFIX = {"겨울": "겨울밤", "크리스마스": "크리스마스 밤", "연말": "한 해를 보내는 연말 밤",
+                 "봄": "봄밤", "여름": "여름밤", "가을": "가을밤", "비": "비 오는 밤"}
+SEASON_MONTHS = {"겨울": (12, 1, 2), "크리스마스": (12,), "연말": (12,), "봄": (3, 4, 5), "여름": (6, 7, 8), "가을": (9, 10, 11)}
+SCENE_MIN_SHARE = 0.25
+
+
+def season_fits(season: str, day: dt.date) -> bool:
+    if season == "크리스마스":
+        return day.month == 12 and day.day <= 25
+    months = SEASON_MONTHS.get(season)
+    return months is None or day.month in months
+
+
+def card_title_scene(publish_date: str, today: Optional[dt.date] = None, cards_dir: Path = CARDS_DIR) -> Optional[str]:
+    """최신 카드의 계절(+눈)을 제목 앞 말로. 공개일과 계절이 안 맞거나 카드가 없으면 None."""
+    path = latest_card(today or dt.date.today(), cards_dir)
+    if path is None:
+        return None
+    try:
+        axes = json.loads(path.read_text(encoding="utf-8")).get("axes") or {}
+    except (OSError, ValueError, AttributeError):
+        return None
+    day = dt.date.fromisoformat(publish_date)
+    for t in (axes.get("season_event") or {}).get("top") or []:
+        season = str(t.get("value"))
+        if season in ("없음", "none"):
+            continue
+        if float(t.get("share") or 0) < SCENE_MIN_SHARE or season not in SEASON_PREFIX or not season_fits(season, day):
+            continue
+        weather = " ".join(str(w.get("value")) for w in ((axes.get("time_weather") or {}).get("top") or [])[:1])
+        if season == "겨울" and "눈" in weather:
+            return "눈 내리는 겨울밤"
+        return SEASON_PREFIX[season]
+    return None
+
+
 def card_theme(themes_available: Iterable[str], today: dt.date, cards_dir: Path = CARDS_DIR) -> Dict[str, Any]:
     """카드의 목적 순서대로, 후보가 있는 첫 테마. 없으면 theme=None 과 까닭."""
     available = list(themes_available)

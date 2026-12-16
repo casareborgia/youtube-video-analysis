@@ -148,8 +148,12 @@ def build_youtube_metadata(entry: Dict[str, Any], items: List[Dict[str, Any]], t
     """items: [{title, start, first_release}] (start 는 실제 렌더 기준 초). ★ = 이 컴필레이션에서 처음 공개하는 곡."""
     phrase, emoji, intro, hashtags, theme_tags = theme_copy(entry)
     has_new = any(it["first_release"] for it in items)
-    title = f"{duration_label(total_seconds)} {phrase} {emoji}{' (미발표곡 포함)' if has_new else ''} | {CHANNEL_NAME}"
+    scene = entry.get("scene")  # 트렌드 카드의 계절 장면 (예: 눈 내리는 겨울밤)
+    head = f"{scene}, {phrase}" if scene else phrase
+    title = f"{duration_label(total_seconds)} {head} {emoji}{' (미발표곡 포함)' if has_new else ''} | {CHANNEL_NAME}"
     if len(title) > 100:  # 유튜브 제목 한도
+        title = f"{duration_label(total_seconds)} {head} {emoji} | {CHANNEL_NAME}"
+    if len(title) > 100:
         title = f"{duration_label(total_seconds)} {phrase} {emoji} | {CHANNEL_NAME}"
     lines = [f"{format_timestamp(it['start'])} {it['title']}{' ★' if it['first_release'] else ''}" for it in items]
     new_note = "\n★ 표시는 이 플레이리스트에서 처음 공개하는 곡입니다.\n" if has_new else ""
