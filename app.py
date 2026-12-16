@@ -1522,7 +1522,7 @@ async def generate_luna_track(req: LunaTrackGenerateRequest):
     """
     [루나 3단계 & 레오 4단계]
     레오의 트렌드 브리프와 장르 독립 스펙을 결합하여
-    음원 콘셉트 기획, 가사 생성(필요시), Lyria 3 Pro 완곡 음원, Imagen 앨범아트, 레오의 고정댓글 메타데이터까지 자동 생성
+    음원 콘셉트 기획, 가사 생성(필요시), Lyria 4 완곡 음원(실패 시 3.x), Imagen 앨범아트, 레오의 고정댓글 메타데이터까지 자동 생성
     """
     try:
         luna_engine.ensure_allowed_genre(req.genre)
@@ -1546,7 +1546,7 @@ async def generate_luna_track(req: LunaTrackGenerateRequest):
         # 결정 기록 (정책 추천·선택 확률 → data/luna_music/decisions.jsonl, meta.json 에 decision_id)
         luna_engine.attach_track_decision(concept, req.leo_brief, genre=req.genre or "lofi", mood=req.mood)
 
-        # 음원 생성 (Lyria 3 Pro / 오토 신스)
+        # 음원 생성 (Lyria 4 → 3.x → 오토 신스)
         track_with_audio = luna_engine.generate_luna_audio(
             concept,
             duration_seconds=req.duration_seconds or 180,

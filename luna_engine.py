@@ -1,5 +1,5 @@
 # 에이전트 루나(Agent Luna) AI 음악 자동화 코어 모듈
-# Lyria 3 Pro 음악 생성, 나노바나나 감성 비주얼, ffmpeg 켄번즈 영상 렌더링, 유튜브 업로드
+# Lyria 4 음악 생성(실패 시 3.5 → 3 Pro 순으로 대체), 나노바나나 감성 비주얼, ffmpeg 켄번즈 영상 렌더링, 유튜브 업로드
 import os
 import re
 import json
@@ -723,11 +723,12 @@ def _ensure_audio_duration(audio_path: str, target_seconds: int = 180) -> float:
     return actual_dur or float(target_seconds)
 
 
-# ── 2. Lyria 3 완곡 음원 생성 ──────────────────────────────────────────
+# ── 2. Lyria 완곡 음원 생성 (Lyria 4 우선) ──────────────────────────────────────────
 
 _LYRIA_LANG_NAMES = {"ko": "Korean", "en": "English", "ja": "Japanese"}
 
-# Lyria 3.5 는 곡 길이를 프롬프트 문장으로 조절한다 (공식 가이드: "controllable using prompt").
+# Lyria 3.5·4 는 곡 길이를 프롬프트 문장으로 조절한다 (공식 가이드: "controllable using prompt").
+# Lyria 4 는 길이 전용 필드가 아예 없고 약 45초~5분 범위를 프롬프트 문장으로만 받는다.
 # 기획 지시문에 이미 길이 표현이 있으면 중복으로 붙이지 않는다.
 _LYRIA_LENGTH_RE = re.compile(r"\b\d+(\.\d+)?[\s-]*(minutes?|mins?|seconds?|secs?)\b|\b\d+:\d{2}\b", re.IGNORECASE)
 
@@ -749,7 +750,7 @@ def _lyria_length_hint(duration_seconds) -> str:
 def build_lyria_input(track_data, duration_seconds=None) -> str:
     """Lyria Interactions API 에 보낼 최종 입력 텍스트를 만든다.
 
-    Lyria 3 는 가사를 별도 필드가 아니라 입력 텍스트 안에서 받는다 (음악 지시문 아래에 [Verse]/[Chorus] 태그 가사).
+    Lyria 3·3.5·4 모두 가사를 별도 필드가 아니라 입력 텍스트 안에서 받는다 (음악 지시문 아래에 [Verse]/[Chorus] 태그 가사).
     가사를 넘기지 않으면 모델이 프롬프트 언어(영문)로 즉흥 가사를 지어 부르기 때문에, 설명란에 올라가는 텍스트 가사와
     실제 음원의 노랫말이 전혀 달라지는 사고가 났다. 보컬 곡이면 지시문 뒤에 가사 전문을 그대로 붙이고,
     연주곡이면 가사를 절대 포함하지 않는다. 지시문만 안전 순화(_sanitize_lyria_prompt)하고 가사 본문은 손대지 않는다.
@@ -775,7 +776,7 @@ def build_lyria_input(track_data, duration_seconds=None) -> str:
 
 def generate_luna_audio(track_data, duration_seconds=180, progress_cb=None, master_audio=True, mastering_prompt=""):
     """
-    Google GenAI SDK의 Lyria 3 Pro 모델을 호출하여 완곡 음원을 생성합니다.
+    Interactions API 로 Lyria 모델(LYRIA_MODELS 순서, 기본 Lyria 4)을 호출하여 완곡 음원을 생성합니다.
     (API 환경이 부재하거나 할당량 제한 시, 고음질 로컬 앰비언트/음악 신디사이저 엔진으로 안전하게 자동 생성)
     master_audio=True 이면 음원 길이 검증 뒤 사운드 엔지니어 베가(vega_engine)가 마스터링을 수행한다.
     """
@@ -795,7 +796,7 @@ def generate_luna_audio(track_data, duration_seconds=180, progress_cb=None, mast
     wants_vocals = bool(track_data.get("has_lyrics")) and bool((track_data.get("lyrics") or "").strip())
     key = producer.gemini_key()
 
-    step(15, f"Lyria 3 Pro 음악 생성 준비 중 (목표 길이: {duration_seconds}초)...")
+    step(15, f"Lyria 음악 생성 준비 중 (목표 길이: {duration_seconds}초)...")
 
     # 1. Google GenAI Lyria 호출 시도 (Interactions API)
     lyria_success = False
@@ -881,7 +882,20 @@ def _vega_auto_master_enabled() -> bool:
 # Lyria 음악 생성 모델 우선순위.
 # 계정/티어에 따라 사용 가능한 모델이 다르므로 앞에서부터 순서대로 시도한다.
 # (producer.py 의 FALLBACK_IMAGE_MODELS 와 동일한 패턴)
-LYRIA_MODELS = ["lyria-3.5", "lyria-3-pro-preview", "lyria-3-clip-preview"]
+# 2026-12-15 공개된 Lyria 4 를 맨 앞에 둔다: 48kHz 스테레오, 약 45초~5분, 요청당 $0.10(유료 등급 전용).
+# 실패하면 기존 3.5 → 3 Pro → 3 Clip 순으로 내려가므로 안전장치는 그대로다.
+LYRIA_MODELS = ["lyria-4", "lyria-3.5", "lyria-3-pro-preview", "lyria-3-clip-preview"]
+
+# 길이 필드(response_format.duration_seconds)가 문서에 없는 모델. 길이는 build_lyria_input 의 문장으로만 전달한다.
+LYRIA_PROMPT_LENGTH_ONLY_MODELS = {"lyria-4"}
+
+# 사람이 읽는 엔진 이름 (유튜브 설명란 크레딧용)
+LYRIA_DISPLAY_NAMES = {
+    "lyria-4": "Lyria 4",
+    "lyria-3.5": "Lyria 3.5",
+    "lyria-3-pro-preview": "Lyria 3 Pro",
+    "lyria-3-clip-preview": "Lyria 3 Clip",
+}
 
 # Lyria 3.5 의 입력 안전 필터는 확률적으로 동작해 같은 입력이 간헐적으로 "Input blocked" 로 거절된다
 # (동일 입력 7회 재전송 전부 통과로 확인, 2026-10-10). 차단된 요청은 생성이 일어나지 않아 과금되지 않으므로
@@ -891,9 +905,16 @@ LYRIA_INPUT_BLOCK_RETRY_DELAY = float(os.environ.get("LYRIA_INPUT_BLOCK_RETRY_DE
 
 
 def _is_lyria_input_block_error(err) -> bool:
-    """Lyria 입력 안전 필터 거절(400 Input blocked / sensitive words / prohibited use)인지 판별한다."""
+    """Lyria 입력 안전 필터 거절인지 판별한다.
+
+    3.5: 400 Input blocked / sensitive words / prohibited use.
+    4: error.code 가 prohibited_content / blocklist / content_blocked (거절된 요청은 과금되지 않음).
+    """
     m = str(err).lower()
-    return "input blocked" in m or "sensitive words" in m or "prohibited use" in m
+    return any(k in m for k in (
+        "input blocked", "sensitive words", "prohibited use",
+        "prohibited_content", "content_blocked", "blocklist",
+    ))
 
 
 def _lyria_generate(api_key, model_name, prompt, duration_seconds, out_path):
@@ -903,10 +924,13 @@ def _lyria_generate(api_key, model_name, prompt, duration_seconds, out_path):
     interactions 엔드포인트를 통해 생성된다. producer 의 헬퍼를 그대로 재사용한다.
     """
     client = producer.get_genai_client(api_key)
+    response_format = {"type": "audio"}
+    if model_name not in LYRIA_PROMPT_LENGTH_ONLY_MODELS:
+        response_format["duration_seconds"] = int(duration_seconds)
     payload = {
         "model": model_name,
         "input": [{"type": "text", "text": prompt}],
-        "response_format": {"type": "audio", "duration_seconds": int(duration_seconds)},
+        "response_format": response_format,
     }
     r = producer._create_interaction(client, api_key, payload)
     r = producer._wait_interaction(client, api_key, r, label="Lyria 음악")
@@ -1890,6 +1914,14 @@ def build_luna_metadata(track_data):
     title = track_data.get("title") or "Velvet Midnight"
     genre = track_data.get("genre") or "Lo-Fi / Chillhop"
     mood = track_data.get("mood") or "새벽 감성"
+    # 설명란 사운드 엔진 크레딧: 실제로 음원을 만든 모델을 적는다 (예전에는 늘 "Lyria 3 Pro" 고정이었다)
+    _ai_model = str(track_data.get("ai_model") or "")
+    if _ai_model in LYRIA_DISPLAY_NAMES:
+        engine_credit = f"Google DeepMind {LYRIA_DISPLAY_NAMES[_ai_model]}"
+    elif _ai_model and not _ai_model.startswith("lyria"):
+        engine_credit = "루나 오토 신스 (로컬)"
+    else:
+        engine_credit = "Google DeepMind Lyria"
     story = track_data.get("story") or "지친 하루의 끝, 마음을 편안하게 안아주는 루나의 멜로디."
     duration_sec = int(track_data.get("duration_seconds") or 180)
     duration_str = time.strftime('%M:%S', time.gmtime(duration_sec))
@@ -2006,7 +2038,7 @@ def build_luna_metadata(track_data):
 
 음악: 루나의 심야 서재 (Luna's Midnight Room){vocal_credit}
 기획 & 디렉팅: 에이전트 레오 (Agent Leo)
-사운드 엔진: Google DeepMind Lyria 3 Pro
+사운드 엔진: {engine_credit}
 장르: {genre} | 분위기: {mood}{lyrics_block}
 
 🌙 루나의 심야 서재는 매일 밤 당신의 지친 마음을 다독이고 평온한 수면을 선물합니다.
