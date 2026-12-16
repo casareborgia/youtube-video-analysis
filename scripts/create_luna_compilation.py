@@ -164,9 +164,13 @@ def format_timestamp(seconds: float) -> str:
 
 
 def duration_label(seconds: float) -> str:
-    hours = int(seconds // 3600)
-    if hours >= 1:
-        return "[1 Hour Playlist]" if hours == 1 else f"[{hours} Hours Playlist]"
+    """1시간 이상이면 30분 단위에 3분 안으로 가까울 때만 시간으로(90분 → 1.5 Hours), 아니면 분으로 적는다(84분 → 84 Min)."""
+    halves = round(seconds / 1800)
+    if seconds >= 3600 - 180 and halves >= 2 and abs(seconds - halves * 1800) <= 180:
+        hours = halves / 2
+        if hours == 1:
+            return "[1 Hour Playlist]"
+        return f"[{hours:g} Hours Playlist]"
     return f"[{int(seconds // 60)} Min Playlist]"
 
 
