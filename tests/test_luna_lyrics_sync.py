@@ -165,6 +165,36 @@ class LyriaInputTests(unittest.TestCase):
         self.assertIn(LYRICS_KO, sent["payload"]["input"][0]["text"])
         self.assertIn("창틀에 번진", text)
 
+    def _capture_payload(self, model):
+        sent = {}
+
+        def fake_create(client, api_key, payload):
+            sent["payload"] = payload
+            return {"id": "it1", "status": "completed",
+                    "outputs": [{"type": "audio", "data": base64.b64encode(b"\x00" * 4000).decode()}]}
+
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.object(producer, "get_genai_client", return_value=None), \
+             patch.object(producer, "_create_interaction", side_effect=fake_create), \
+             patch.object(producer, "_wait_interaction", side_effect=lambda c, k, r, **kw: r):
+            luna_engine._lyria_generate("key", model, "Felt piano. Full-length song, about 3 minutes long.", 180,
+                                        os.path.join(tmp, "a.mp3"))
+        return sent["payload"]
+
+    def test_lyria4_is_first_choice(self):
+        self.assertEqual(luna_engine.LYRIA_MODELS[0], "lyria-4")
+        self.assertIn("lyria-3.5", luna_engine.LYRIA_MODELS[1:])
+
+    def test_lyria4_payload_has_no_duration_field(self):
+        payload = self._capture_payload("lyria-4")
+        self.assertEqual(payload["model"], "lyria-4")
+        self.assertEqual(payload["response_format"], {"type": "audio"})
+        self.assertIn("about 3 minutes", payload["input"][0]["text"])
+
+    def test_lyria35_payload_keeps_duration_field(self):
+        payload = self._capture_payload("lyria-3.5")
+        self.assertEqual(payload["response_format"].get("duration_seconds"), 180)
+
     def test_generate_luna_audio_records_lyria_input_and_vocal_flags(self):
         track = {"track_id": "luna_test_sync", "lyria_prompt": "Felt piano ballad, 62 BPM", "has_lyrics": True,
                  "lyrics": LYRICS_KO, "vocal_language": "ko"}
@@ -231,25 +261,29 @@ class LyriaInputBlockRetryTests(unittest.TestCase):
             t = luna_engine.generate_luna_audio(track, duration_seconds=180, master_audio=False)
         return t, calls
 
+    def test_lyria4_block_codes_are_detected(self):
+        for code in ("prohibited_content", "content_blocked", "blocklist"):
+            self.assertTrue(luna_engine._is_lyria_input_block_error(RuntimeError(f"status=failed [{{'code': '{code}'}}]")), code)
+
     def test_is_block_error_detector(self):
         self.assertTrue(luna_engine._is_lyria_input_block_error(self.BLOCK))
         self.assertFalse(luna_engine._is_lyria_input_block_error(RuntimeError("status=failed internal error")))
 
-    def test_block_then_pass_stays_on_lyria_35(self):
+    def test_block_then_pass_stays_on_first_model(self):
         t, calls = self._run(lambda n: self.BLOCK if n == 1 else None)
-        self.assertEqual(calls, ["lyria-3.5", "lyria-3.5"])
-        self.assertEqual(t["ai_model"], "lyria-3.5")
+        self.assertEqual(calls, ["lyria-4", "lyria-4"])
+        self.assertEqual(t["ai_model"], "lyria-4")
         self.assertEqual(t["lyria_block_retries"], 1)
 
     def test_block_twice_falls_to_next_model(self):
         t, calls = self._run(lambda n: self.BLOCK if n <= 2 else None)
-        self.assertEqual(calls, ["lyria-3.5", "lyria-3.5", "lyria-3-pro-preview"])
-        self.assertEqual(t["ai_model"], "lyria-3-pro-preview")
+        self.assertEqual(calls, ["lyria-4", "lyria-4", "lyria-3.5"])
+        self.assertEqual(t["ai_model"], "lyria-3.5")
         self.assertNotIn("lyria_block_retries", t)
 
     def test_non_block_error_does_not_retry_same_model(self):
         t, calls = self._run(lambda n: RuntimeError("status=failed internal") if n == 1 else None)
-        self.assertEqual(calls, ["lyria-3.5", "lyria-3-pro-preview"])
+        self.assertEqual(calls, ["lyria-4", "lyria-3.5"])
 
     def test_quota_error_still_raises_immediately(self):
         with self.assertRaises(RuntimeError) as cm:
@@ -381,6 +415,30 @@ class StripHelperTests(unittest.TestCase):
     def test_strip_without_lyrics_is_noop(self):
         desc = "소개\n\n[Timeline]\n0:00 A"
         self.assertEqual(luna_engine._strip_llm_lyrics_section(desc), desc)
+
+
+class EngineCreditTests(unittest.TestCase):
+    """설명란 사운드 엔진 크레딧은 실제 생성 모델을 따른다 (LLM 실패 시 폴백 설명란)."""
+
+    def _desc(self, **kw):
+        t = {"title": "T", "genre": "Emotional Piano Solo", "mood": "m", "story": "s"}
+        t.update(kw)
+        with patch.object(luna_engine.llm_client, "call_llm_json", side_effect=RuntimeError("llm down")):
+            return luna_engine.build_luna_metadata(t)["youtube_description"]
+
+    def test_lyria4_credit(self):
+        self.assertIn("사운드 엔진: Google DeepMind Lyria 4", self._desc(ai_model="lyria-4"))
+
+    def test_fallback_model_credit(self):
+        self.assertIn("사운드 엔진: Google DeepMind Lyria 3.5", self._desc(ai_model="lyria-3.5"))
+
+    def test_local_synth_credit(self):
+        self.assertIn("사운드 엔진: 루나 오토 신스 (로컬)", self._desc(ai_model="Local Synth"))
+
+    def test_old_track_without_model(self):
+        d = self._desc()
+        self.assertIn("사운드 엔진: Google DeepMind Lyria", d)
+        self.assertNotIn("Lyria 3 Pro", d)
 
 
 if __name__ == "__main__":

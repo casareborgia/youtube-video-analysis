@@ -2,7 +2,7 @@
 사운드 엔지니어 베가 (Vega) — 에이전트 루나 완곡 음원 마스터링 엔진
 ======================================================================
 
-루나가 만든 음원(Lyria 3 / 로컬 신스)을 유튜브 업로드 규격에 맞게 다듬는 마스터링 에이전트.
+루나가 만든 음원(Lyria 4·3.x / 로컬 신스)을 유튜브 업로드 규격에 맞게 다듬는 마스터링 에이전트.
 레오(트렌드) → 루나(작곡) → **베가(마스터링)** → 렌더링 → 업로드 순서로 동작한다.
 
 파이프라인 (mixmaster-ai 의 analyze → decide → process → write 구조를 참고해 재구현):
@@ -50,7 +50,7 @@ except Exception as _e:  # pragma: no cover - 환경 의존
 
 AGENT_NAME = "베가 (Vega)"
 ENGINE_VERSION = "1.2.0"           # 1.2.0: 웹 미리듣기용 192k MP3 (audio_mastered_preview.mp3) 추가
-MASTER_BIT_DEPTH = 24               # 샘플레이트는 원본 그대로 유지한다 (Lyria 출력은 44.1kHz, 변환하면 음질만 손해)
+MASTER_BIT_DEPTH = 24               # 샘플레이트는 원본 그대로 유지한다 (Lyria 3.x 는 44.1kHz, Lyria 4 는 48kHz — 변환하면 음질만 손해)
 SILENCE_FLOOR = 1e-6                # 이 이하 피크면 무음으로 간주하고 처리 생략
 MASTERED_FILENAME = "audio_mastered.wav"
 PREVIEW_FILENAME = "audio_mastered_preview.mp3"
