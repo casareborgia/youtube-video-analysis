@@ -3,8 +3,10 @@
 루나의 심야 서재 — 주간 컴필레이션 준비 (결정 기록 + 렌더 + 확정 요청). 업로드는 하지 않는다.
 
 흐름 (강화학습 시뮬레이터 docs/PLAN_LUNA_DELAYED_REWARD.md 8장)
-1. prepare: 시뮬레이터 편성기 --candidates 로 이번 주 테마별 후보를 받는다(곡이 모자란 테마는 빠짐)
-2. 후보 중 한 테마를 같은 확률로 뽑고, 그 확률을 결정 기록(data/luna_music/decisions.jsonl)에 남긴다
+1. prepare: luna_planner(목적 중심 테마, 90분)로 이번 주 테마별 후보를 받는다(곡이 모자란 테마는 빠짐)
+   (2026-12-17 강화학습시뮬레이터 편성기에서 옮겨 옴)
+2. 최신 트렌드 카드(SNS 2팀 _벤치마킹/카드/*-luna.json)의 목적 1위 테마가 후보에 있으면 그것(source=trend_card),
+   없으면 후보 중 한 테마를 같은 확률로 뽑는다. 고른 방법과 확률을 결정 기록(data/luna_music/decisions.jsonl)에 남긴다
 3. 뽑힌 후보를 build_compilation_from_plan 으로 렌더한다 (data/luna_compilations/<공개일>_<테마>/)
 4. approval_request.md 와 macOS 알림으로 확정을 요청한다
 5. 사람이 듣고 승인하면 upload_luna_compilation.py --genre <폴더> --execute 로 예약 업로드한다.
@@ -36,15 +38,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
 import luna_decisions  # noqa: E402
+import luna_planner  # noqa: E402
 
 COMPILATIONS_DIR = BASE_DIR / "data" / "luna_compilations"
 LUNA_DIR = BASE_DIR / "data" / "luna_music"
-SIM_DIR = Path(os.environ.get("LUNA_SIM_DIR", str(Path.home() / "coding" / "강화학습시뮬레이터")))
 KST = timezone(timedelta(hours=9))
 PUBLISH_WEEKDAY = 5  # 토요일
 PUBLISH_TIME = "22:00"
 LEAD_DAYS = 2  # 듣고 확정할 시간
-SOURCE_UNIFORM = "compilation_uniform"  # 후보 테마를 같은 확률로 뽑음 (정책 파일이 생기면 바꾼다)
+SOURCE_UNIFORM = "compilation_uniform"  # 후보 테마를 같은 확률로 뽑음
+SOURCE_CARD = "trend_card"  # 트렌드 카드의 목적 1위 (2026-12-17 사용자 결정: 카드 자동 반영)
 FORMAT = "compilation"
 
 STATUS_DRAWING = "drawing"
@@ -88,23 +91,16 @@ def existing_decision(publish_date: str, root: Path = COMPILATIONS_DIR) -> Optio
     return found[0] if found else None
 
 
-def run_candidates(publish_date: str, sim_dir: Path = SIM_DIR, luna_dir: Path = LUNA_DIR,
-                   comp_dir: Path = COMPILATIONS_DIR) -> List[Dict[str, Any]]:
-    """시뮬레이터 편성기를 읽기 전용 입력으로 실행해 후보 JSON 을 받는다. 후보가 없으면 빈 리스트."""
-    out_dir = sim_dir / "data" / "youtube" / "luna"
-    cmd = [str(sim_dir / ".venv" / "bin" / "python"), "-m", "simulator.modules.youtube.own_channel",
-           "plan-compilations", "--channel", "luna", "--luna-dir", str(luna_dir),
-           "--past-compilations", str(comp_dir), "--first-date", publish_date, "--candidates",
-           "--out-dir", str(out_dir)]
-    proc = subprocess.run(cmd, cwd=str(sim_dir), capture_output=True, text=True, timeout=600)
-    if proc.returncode == 4:
-        return []
-    if proc.returncode != 0:
-        raise RuntimeError(f"편성기 실패 rc={proc.returncode}: {(proc.stderr or proc.stdout).strip()[-500:]}")
-    data = json.loads((out_dir / f"compilation_candidates_{publish_date}.json").read_text(encoding="utf-8"))
-    if not isinstance(data, list):
-        raise RuntimeError("후보 JSON 형식이 리스트가 아닙니다.")
-    return data
+def run_candidates(publish_date: str, luna_dir: Path = LUNA_DIR, comp_dir: Path = COMPILATIONS_DIR) -> List[Dict[str, Any]]:
+    """luna_planner 로 그 공개일의 테마별 후보를 만든다. 후보가 없으면 빈 리스트."""
+    plans = luna_planner.candidates(date.fromisoformat(publish_date), luna_dir=luna_dir, comp_dir=comp_dir)
+    return luna_planner.payload(plans, publish_date)
+
+
+def card_choice(candidates: List[Dict[str, Any]], publish_date: str) -> Optional[Dict[str, Any]]:
+    """트렌드 카드가 고른 테마({theme, card, purpose, ...}). 카드가 없거나 맞는 후보가 없으면 None."""
+    pick = luna_planner.card_theme([c["theme"] for c in candidates], datetime.now(KST).date())
+    return pick if pick.get("theme") else None
 
 
 def draw_candidate(candidates: List[Dict[str, Any]], rng: random.Random) -> Dict[str, Any]:
@@ -128,11 +124,12 @@ def record_compilation_decision(state: Dict[str, Any], publish_date: str, path: 
     return luna_decisions.record_decision(
         chosen={"format": FORMAT, "genre": state["theme"], "mood": None, "vocal_mode": None},
         action_probability=state["probability"],
-        source=SOURCE_UNIFORM,
+        source=state.get("source") or SOURCE_UNIFORM,
         policy_version=None,
-        context={"kind": "weekly_compilation", "publish_date": publish_date, "candidates": state.get("candidates") or []},
+        context={"kind": "weekly_compilation", "publish_date": publish_date, "candidates": state.get("candidates") or [],
+                 "card": state.get("card"), "purpose": state.get("purpose")},
         eligible_actions={"format": [FORMAT], "genre": list(state["themes"])},
-        probabilities={"format": 1.0, "genre": 1.0 / k},
+        probabilities={"format": 1.0, "genre": state["probability"] if state.get("source") == SOURCE_CARD else 1.0 / k},
         decision_id=state["decision_id"],
         path=path, now=now,
     )
@@ -149,7 +146,9 @@ def approval_text(state: Dict[str, Any], meta: Dict[str, Any], report: Dict[str,
     lines = [
         f"# 루나 주간 컴필레이션 확정 요청 — {state['publish_date']}",
         "",
-        f"- 테마: {state['theme']} (후보 {len(state['themes'])}개 중 확률 {state['probability']:.2f}로 뽑음: {', '.join(state['themes'])})",
+        (f"- 테마: {state['theme']} (트렌드 카드 목적 '{state.get('purpose')}'로 고름 · 후보: {', '.join(state['themes'])} · 카드: {state.get('card')})"
+         if state.get("source") == SOURCE_CARD else
+         f"- 테마: {state['theme']} (후보 {len(state['themes'])}개 중 확률 {state['probability']:.2f}로 뽑음: {', '.join(state['themes'])})"),
         f"- 제목: {meta.get('youtube_title')}",
         f"- 길이: {int(meta.get('duration_seconds', 0) // 60)}분 · {len(meta.get('tracks') or [])}곡 · "
         f"음량 {loud.get('i')} LUFS / {loud.get('tp')} dBTP",
@@ -201,7 +200,7 @@ def date_lock(root: Path, publish_date: str):
         f.close()
 
 
-def _decide(publish_date: str, root: Path, rng, candidates_fn, decisions_path, publish_time) -> Optional[Path]:
+def _decide(publish_date: str, root: Path, rng, candidates_fn, decisions_path, publish_time, choose_fn=None) -> Optional[Path]:
     """결정 단계. 한 공개일에 한 번만 뽑는다. 반환: decision.json 경로 (후보 없음이면 None).
 
     순서: decision.json(status=drawing, decision_id 미리 정함) → 결정 기록 → status=awaiting_build.
@@ -218,7 +217,14 @@ def _decide(publish_date: str, root: Path, rng, candidates_fn, decisions_path, p
         candidates = candidates_fn(publish_date)
         if not candidates:
             return None
-        draw = draw_candidate(candidates, rng or random.SystemRandom())
+        picked = choose_fn(candidates, publish_date) if choose_fn else None
+        if picked:
+            draw = {"entry": next(c for c in candidates if c["theme"] == picked["theme"]), "probability": 1.0,
+                    "themes": [c["theme"] for c in candidates], "source": SOURCE_CARD,
+                    "card": picked.get("card"), "purpose": picked.get("purpose")}
+        else:
+            draw = draw_candidate(candidates, rng or random.SystemRandom())
+            draw["source"] = SOURCE_UNIFORM
         entry = dict(draw["entry"])
         entry["publish_date"] = publish_date
         out_dir = root / f"{publish_date}_{entry['theme']}"
@@ -227,6 +233,7 @@ def _decide(publish_date: str, root: Path, rng, candidates_fn, decisions_path, p
         state = {"decision_id": luna_decisions.new_decision_id(), "publish_date": publish_date,
                  "publish_at": publish_at_iso(publish_date, publish_time), "theme": entry["theme"],
                  "probability": draw["probability"], "themes": draw["themes"], "status": STATUS_DRAWING,
+                 "source": draw["source"], "card": draw.get("card"), "purpose": draw.get("purpose"),
                  "candidates": candidates_summary(candidates)}
         found = out_dir / "decision.json"
         write_json(found, state)
@@ -244,12 +251,12 @@ def _decide(publish_date: str, root: Path, rng, candidates_fn, decisions_path, p
 
 
 def prepare(publish_date: str, *, root: Path = COMPILATIONS_DIR, render_video: bool = True,
-            rng: Optional[random.Random] = None, candidates_fn=run_candidates, builder=None,
+            rng: Optional[random.Random] = None, candidates_fn=run_candidates, builder=None, choose_fn=None,
             decisions_path: Optional[Path] = None, publish_time: str = PUBLISH_TIME) -> Dict[str, Any]:
     """결정(없으면 새로 뽑아 기록) → 렌더(안 됐으면) → 확정 요청. 반환: state (+ status)."""
     root = Path(root)
     with date_lock(root, publish_date):
-        found = _decide(publish_date, root, rng, candidates_fn, decisions_path, publish_time)
+        found = _decide(publish_date, root, rng, candidates_fn, decisions_path, publish_time, choose_fn)
         if found is None:
             return {"status": "no_candidates", "publish_date": publish_date}
         state = json.loads(found.read_text(encoding="utf-8"))
@@ -329,7 +336,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     else:
         publish_date = date.fromisoformat(args.publish_date).isoformat()
     try:
-        state = prepare(publish_date, render_video=not args.no_video, publish_time=args.publish_time)
+        state = prepare(publish_date, render_video=not args.no_video, publish_time=args.publish_time, choose_fn=card_choice)
     except Exception as e:  # 알림을 띄우고 실패로 끝낸다 (결정 파일이 있으면 다음 실행이 이어서 렌더)
         if not args.quiet:
             notify(f"{publish_date} 준비 실패: {str(e)[:120]}")
@@ -340,7 +347,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     print(json.dumps(state, ensure_ascii=False))
     if state["status"] == "no_candidates":
         if not args.quiet:
-            notify(f"{publish_date}: 만들 수 있는 테마가 없습니다 (최근 4주 사용 곡 제외 후 50분 미만)")
+            notify(f"{publish_date}: 만들 수 있는 테마가 없습니다 (곡이 모자라 80분 미만)")
         return 4
     if not args.quiet and state["status"] == STATUS_AWAITING_APPROVAL:
         notify(f"{publish_date} {state['theme']} 렌더 완료 — 듣고 확정해 주세요 (approval_request.md)")
