@@ -1410,7 +1410,7 @@ class LunaTrackGenerateRequest(BaseModel):
     genre: str = "lofi"
     mood: str = "dawn"
     custom_topic: Optional[str] = ""
-    duration_seconds: Optional[int] = 180
+    duration_seconds: Optional[int] = None   # 비우면 luna_engine.LUNA_SONG_SECONDS (기본 300초)
     leo_brief: Optional[dict] = None
     vocal_mode: Optional[str] = "auto"
     master_audio: Optional[bool] = True          # 베가 자동 마스터링 (기본 켜짐)
@@ -1536,7 +1536,8 @@ async def generate_luna_track(req: LunaTrackGenerateRequest):
             mood=req.mood,
             custom_topic=req.custom_topic or "",
             leo_brief=req.leo_brief,
-            vocal_mode=req.vocal_mode or "auto"
+            vocal_mode=req.vocal_mode or "auto",
+            duration_seconds=req.duration_seconds or luna_engine.LUNA_SONG_SECONDS,
         )
         track_id = f"luna_{int(time.time())}"
         concept["track_id"] = track_id
@@ -1549,7 +1550,7 @@ async def generate_luna_track(req: LunaTrackGenerateRequest):
         # 음원 생성 (Lyria 4 → 3.x → 오토 신스)
         track_with_audio = luna_engine.generate_luna_audio(
             concept,
-            duration_seconds=req.duration_seconds or 180,
+            duration_seconds=req.duration_seconds or luna_engine.LUNA_SONG_SECONDS,
             master_audio=(req.master_audio if req.master_audio is not None else True),
             mastering_prompt=req.mastering_prompt or "",
         )
