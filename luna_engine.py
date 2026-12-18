@@ -1173,12 +1173,47 @@ SIGNATURE_BGA_MAP = {
 _MIN_BGA_BYTES = 100_000  # 이보다 작은 mp4 는 깨진 파일로 본다
 
 
-def ensure_signature_bga_asset(genre_key: str) -> Optional[str]:
+# ── 계절판 방 (2026-12-19 W4, 결정 3: 방 7개 유지 + 계절판) ─────────────────
+# 같은 폴더에 thumb_<방>_cat_<계절>.jpg 가 있으면 그 계절판. 루프 mp4 는 그 그림으로 같은 줌 루프를 만든다.
+# 사용자가 그림을 확인한 뒤 seasons.json {"enabled": ["winter"]} 로 켠다. 꺼져 있거나 그림이 없으면 지금 방.
+SEASON_KEYS = ("winter",)
+SEASONS_FILE = "seasons.json"
+_SCENE_SEASON = (("winter", ("겨울", "크리스마스", "연말", "눈 내리는")),)
+
+
+def season_from_scene(scene: Optional[str]) -> Optional[str]:
+    """컴필레이션 제목 앞 장면(트렌드 카드의 계절, 날짜 확인 끝난 것) → 계절판 키."""
+    text = str(scene or "")
+    return next((key for key, words in _SCENE_SEASON if any(w in text for w in words)), None)
+
+
+def seasonal_enabled(season: Optional[str], bga_dir: Optional[str] = None) -> bool:
+    if season not in SEASON_KEYS:
+        return False
+    try:
+        with open(os.path.join(bga_dir or BGA_ASSETS_DIR, SEASONS_FILE), encoding="utf-8") as f:
+            return season in (json.load(f).get("enabled") or [])
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def seasonal_spec(genre_key: str, season: str) -> Optional[dict]:
+    """계절판 파일 이름 (있는지는 보지 않음)."""
+    spec = SIGNATURE_BGA_MAP.get(genre_key)
+    if not spec or season not in SEASON_KEYS:
+        return None
+    video, thumb = spec["video"], spec["thumbnail"]
+    return {"video": video[:-4] + "_" + season + ".mp4", "thumbnail": thumb[:-4] + "_" + season + ".jpg",
+            "room_name": spec["room_name"] + " · " + {"winter": "겨울"}[season]}
+
+
+def ensure_signature_bga_asset(genre_key: str, spec: Optional[dict] = None) -> Optional[str]:
     """장르 키의 대표 BGA 루프 mp4 가 없거나 깨졌으면 같은 장르 썸네일로 16초 심리스 루프를 만든다.
     (scripts/generate_signature_bga_assets.py 와 같은 줌 루프. mp4 는 gitignore 대상이라 새 클론에는 없다)
     다른 장르 썸네일로 대신 만들면 그 파일명에 엉뚱한 룸이 영구히 박히므로, 해당 장르 썸네일이 없으면 만들지 않는다.
+    spec 을 주면(계절판) 그 이름의 그림·영상을 쓴다.
     """
-    spec = SIGNATURE_BGA_MAP.get(genre_key)
+    spec = spec or SIGNATURE_BGA_MAP.get(genre_key)
     if not spec:
         return None
     bga_file = os.path.join(BGA_ASSETS_DIR, spec["video"])
@@ -1234,22 +1269,29 @@ _SIGNATURE_GENRE_KEYWORDS = (
 )
 
 
-def resolve_signature_bga(genre: str, ensure_exists: bool = False) -> dict:
+def resolve_signature_bga(genre: str, ensure_exists: bool = False, season: Optional[str] = None) -> dict:
     """장르 키 또는 텍스트를 분석하여 1:1 대응되는 대표 BGA 영상과 썸네일 경로를 반환합니다.
     ensure_exists=True 면 루프 mp4 가 없을 때 ensure_signature_bga_asset 으로 만든다 (ffmpeg 수십 초 — 렌더·업로드 경로에서만 켠다).
+    season(예: "winter")을 주면, 그 계절이 켜져 있고 계절판 그림이 있을 때만 계절판 방을 돌려준다.
     """
     g = (genre or "").strip().lower()
     key = next((k for k, words in _SIGNATURE_GENRE_KEYWORDS if any(w in g for w in words)), "lofi")
 
     spec = SIGNATURE_BGA_MAP.get(key, SIGNATURE_BGA_MAP["lofi"])
+    used_season = None
+    if season and seasonal_enabled(season):
+        variant = seasonal_spec(key, season)
+        if variant and os.path.exists(os.path.join(BGA_ASSETS_DIR, variant["thumbnail"])):
+            spec, used_season = variant, season
     bga_file = os.path.join(BGA_ASSETS_DIR, spec["video"])
     thumb_file = os.path.join(BGA_ASSETS_DIR, spec["thumbnail"])
 
     if ensure_exists:
-        bga_file = ensure_signature_bga_asset(key) or bga_file
+        bga_file = ensure_signature_bga_asset(key, spec if used_season else None) or bga_file
 
     return {
         "genre_key": key,
+        "season": used_season,
         "room_name": spec["room_name"],
         "video_path": bga_file if os.path.exists(bga_file) and os.path.getsize(bga_file) > _MIN_BGA_BYTES else None,
         "thumbnail_path": thumb_file if os.path.exists(thumb_file) else None,

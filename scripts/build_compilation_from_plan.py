@@ -312,7 +312,8 @@ def build_compilation(plan_path: Path, entry: Dict[str, Any], out_dir: Path, cro
 
         # 3. 영상 — 곡 장르 다수결 대표 룸의 BGA 루프
         visual_key = pick_visual_genre([_track_genre(t["audio_path"]) for t in tracks])
-        sig = luna_engine.resolve_signature_bga(visual_key, ensure_exists=render_video_file)
+        season = luna_engine.season_from_scene(entry.get("scene"))  # 카드 계절 1위(날짜 확인됨) → 계절판 방(켜진 때만)
+        sig = luna_engine.resolve_signature_bga(visual_key, ensure_exists=render_video_file, season=season)
         if render_video_file:
             if not sig.get("video_path"):
                 raise RuntimeError(f"대표 BGA 영상이 없습니다 ({sig['room_name']}). --bga-dir 를 확인하세요.")
