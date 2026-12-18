@@ -133,5 +133,37 @@ class DurationLabelTest(unittest.TestCase):
         self.assertEqual(c.duration_label(7200), "[2 Hours Playlist]")
 
 
+class CardSceneTitleTest(unittest.TestCase):
+    def write(self, folder, season, share=0.6, weather="밤 눈"):
+        import json as _j
+        (Path(folder) / "2026-12-18-luna.json").write_text(_j.dumps({"axes": {
+            "season_event": {"top": [{"value": "없음", "share": 0.3}, {"value": season, "share": share}]},
+            "time_weather": {"top": [{"value": weather, "share": 0.4}]}}}, ensure_ascii=False), encoding="utf-8")
+
+    def test_scene_from_card_with_date_guard(self):
+        import tempfile
+        d = tempfile.mkdtemp()
+        today = dt.date(2026, 12, 20)
+        self.assertIsNone(lp.card_title_scene("2026-12-26", today, Path(d)))
+        self.write(d, "겨울")
+        self.assertEqual(lp.card_title_scene("2026-12-26", today, Path(d)), "눈 내리는 겨울밤")
+        self.write(d, "겨울", weather="밤 맑음")
+        self.assertEqual(lp.card_title_scene("2026-12-26", today, Path(d)), "겨울밤")
+        self.write(d, "크리스마스")
+        self.assertEqual(lp.card_title_scene("2026-12-19", today, Path(d)), "크리스마스 밤")
+        self.assertIsNone(lp.card_title_scene("2026-12-26", today, Path(d)))  # 크리스마스 지남
+        self.write(d, "겨울", share=0.1)
+        self.assertIsNone(lp.card_title_scene("2026-12-26", today, Path(d)))
+
+    def test_title_puts_the_scene_first(self):
+        import build_compilation_from_plan as b
+        items = [{"title": "A", "start": 0, "first_release": False}]
+        meta = b.build_youtube_metadata({"theme": "study_focus", "scene": "눈 내리는 겨울밤"}, items, 5400)
+        self.assertTrue(meta["youtube_title"].startswith("[1.5 Hours Playlist] 눈 내리는 겨울밤, 공부할 때 듣는"), meta["youtube_title"])
+        self.assertLessEqual(len(meta["youtube_title"]), 100)
+        plain = b.build_youtube_metadata({"theme": "study_focus"}, items, 5400)
+        self.assertTrue(plain["youtube_title"].startswith("[1.5 Hours Playlist] 공부할 때 듣는"))
+
+
 if __name__ == "__main__":
     unittest.main()
