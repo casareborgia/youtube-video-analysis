@@ -24,6 +24,54 @@ CHANNEL_ID = "UCowTfbpKpXDBF3Mc50H4iGQ"
 BANNED_WORDS = ("Agent Luna", "에이전트 루나", "에이전트루나", "AgentLuna", "AI음악", "에이전트 레오", "Agent Leo")
 
 
+# 재생목록(2026-12-19): 주간 컴필레이션이 재생목록에 하나도 안 들어가던 문제. 목적 낱말(제목) → 테마 순으로 고른다.
+PLAYLISTS = {
+    "sleep": ("PLdPMgu2018dNR3770_kKG4Wdw1YvhHxEG", "불 끄고 침대에서 듣는 따뜻한 수면 음악"),
+    "study": ("PLdPMgu2018dNrcZMSlZMp8smIvbIgddKO", "깊은 몰입과 집중을 위한 서재 음악"),
+    "rain": ("PLdPMgu2018dOnxuPA-c2_bTD-zXymdQmf", "빗소리와 함께 듣는 감성 피아노"),
+    "lofi": ("PLdPMgu2018dOICd0TWbwGHXu7rL73H4Vs", "새벽 2시, 아늑한 서재 로파이"),
+}
+# 태그에는 '수면음악'이 늘 들어가서 쓰지 않는다. 제목의 채널 이름('| 루나의 심야 서재')도 뺀다.
+PURPOSE_WORDS = (
+    ("sleep", ("수면", "잠들", "잠 잘", "잘 때", "불 끄고", "sleep")),
+    ("study", ("공부", "집중", "독서", "책 읽", "study", "focus")),
+    ("rain", ("빗소리", "비 오는", "비오는", "rain")),
+)
+THEME_PLAYLIST = {"calm_instrumental": "sleep", "city_night": "lofi", "kindie_vocal": "lofi"}
+
+
+def pick_playlist(meta: dict):
+    """(재생목록 ID, 이름, 까닭) 또는 (None, None, 까닭)."""
+    title = str(meta.get("youtube_title") or "").split("|")[0].lower()
+    for key, words in PURPOSE_WORDS:
+        hit = next((w for w in words if w in title), None)
+        if hit:
+            return PLAYLISTS[key] + (f"제목의 '{hit}'",)
+    key = THEME_PLAYLIST.get(meta.get("theme") or "")
+    if key:
+        return PLAYLISTS[key] + (f"테마 {meta.get('theme')}",)
+    return None, None, f"맞는 재생목록 없음 (테마 {meta.get('theme')})"
+
+
+def add_missing_playlist(result_file: Path, meta: dict, execute: bool, adder=None) -> str:
+    """이미 올렸는데 재생목록에 없는 컴필레이션을 골라 넣고 upload_result.json 에 적는다."""
+    prev = json.loads(result_file.read_text(encoding="utf-8"))
+    if prev.get("playlist_added"):
+        return f"이미 재생목록에 있음 ({prev.get('playlist_id')})"
+    pid, name, why = pick_playlist(meta)
+    if not pid:
+        return why
+    if not execute:
+        return f"[dry-run] {prev.get('video_id')} → {name} ({why})"
+    if adder is None:
+        import uploader
+        adder = lambda p, v: uploader.add_video_to_playlist(p, v, CHANNEL_ID)
+    res = adder(pid, prev["video_id"])
+    prev.update(playlist_added=True, playlist_id=pid)
+    result_file.write_text(json.dumps(prev, ensure_ascii=False, indent=2), encoding="utf-8")
+    return f"{prev['video_id']} → {name} ({why}, {res.get('status')})"
+
+
 def load_plan(genre: str, comp_dir: Path = COMPILATIONS_DIR) -> dict:
     """업로드 계획을 읽고 검증한다. 문제가 있으면 ValueError."""
     out_dir = comp_dir / genre
@@ -99,6 +147,8 @@ def main():
     parser.add_argument("--publish-at", default=None, help="예약 공개 일시 ISO 8601 (예: 2026-10-25T22:00:00+09:00). 주면 private+예약")
     parser.add_argument("--privacy", default="private", choices=["private", "unlisted", "public"], help="예약이 없을 때 공개 범위 (기본 private)")
     parser.add_argument("--playlist-id", default=None, help="업로드 후 추가할 재생목록 ID")
+    parser.add_argument("--no-playlist", action="store_true", help="재생목록을 자동으로 고르지 않는다")
+    parser.add_argument("--playlist-only", action="store_true", help="이미 올린 컴필레이션을 재생목록에만 넣는다 (업로드 없음)")
     parser.add_argument("--force", action="store_true", help="이미 업로드 마커가 있어도 다시 업로드 (중복 영상 주의)")
     args = parser.parse_args()
 
@@ -109,6 +159,15 @@ def main():
         sys.exit(1)
     result_file = Path(meta["_result_file"])
     # 업로드 완료 마커: 같은 컴필레이션을 두 번 올리는 사고(수 GB 재업로드 + 쿼터 1,600) 방지
+    if args.playlist_only:
+        if not result_file.exists():
+            print("[Error] 아직 올리지 않은 컴필레이션입니다.")
+            sys.exit(1)
+        print(f"[재생목록] {add_missing_playlist(result_file, meta, args.execute)}")
+        return
+    if not args.playlist_id and not args.no_playlist:
+        args.playlist_id, pl_name, pl_why = pick_playlist(meta)
+        print(f"[재생목록] {pl_name or '없음'} ({pl_why})")
     if result_file.exists() and not args.force:
         prev = json.loads(result_file.read_text(encoding="utf-8"))
         print(f"[=] 이미 업로드된 컴필레이션입니다: {prev.get('url')} (publish_at {prev.get('publish_at')})")
